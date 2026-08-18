@@ -1,6 +1,6 @@
 import Meta from '@/Meta';
 import Player from '@/Sequencer';
-import Parser from '@/parser';
+import * as Parser from '@/parser';
 
 const SMF = {
   Player,

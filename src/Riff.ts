@@ -40,12 +40,12 @@ export class Riff {
     }
 
     this.input = input instanceof Uint8Array ? input : new Uint8Array(input);
-    this.ip = options!.index ?? 0;
-    this.length = options!.length ?? input.byteLength - this.ip;
+    this.ip = options?.index ?? 0;
+    this.length = options?.length ?? input.byteLength - this.ip;
     this.chunkList = [];
     this.offset = this.ip;
-    this.padding = options!.padding ?? true;
-    this.bigEndian = options!.bigEndian ?? false;
+    this.padding = options?.padding ?? true;
+    this.bigEndian = options?.bigEndian ?? false;
   }
 
   public parse(): void {

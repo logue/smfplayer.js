@@ -24,8 +24,8 @@ export default abstract class Parser<
 
   constructor(input: Uint8Array, options?: T) {
     this.input = input;
-    this.ip = options!.index ?? 0;
-    this.timeDivision = options!.timeDivision ?? 480;
+    this.ip = options?.index ?? 0;
+    this.timeDivision = options?.timeDivision ?? 480;
   }
 
   /** パースを実行する */

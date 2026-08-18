@@ -19,7 +19,7 @@ import AbstractParser from '@/parser/AbstractParser';
  * @license   MIT
  */
 
-interface MmsInformation {
+interface MmsInformation extends MidiEvent {
   /** タイトル */
   title: string;
   /** 作者 */
@@ -32,7 +32,10 @@ interface MmsInformation {
   rythmBase: string;
 }
 
-export default class MakiMabiSequence extends AbstractParser<ParserOptions> {
+export default class MakiMabiSequence extends AbstractParser<
+  ParserOptions,
+  MidiEvent
+> {
   static readonly mmsInstTable = [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 65, 66, 67,
     68, 69, 70, 71, 72, 73, 74, 75, 76, 18,
@@ -43,7 +46,6 @@ export default class MakiMabiSequence extends AbstractParser<ParserOptions> {
   protected title: string = '';
   protected author: string = '';
   protected source: Record<string, Record<string, string>> = {};
-  public tracks: MidiEvent[][] = [];
   public numberOfTracks: number = 0;
 
   public timeDivision: number = 96;
@@ -176,7 +178,7 @@ export default class MakiMabiSequence extends AbstractParser<ParserOptions> {
         let raw: number[];
 
         if (event instanceof ChannelEvent) {
-          if (event.subtype === 'NoteOn') {
+          if (event.subType === 'NoteOn') {
             raw = [
               (event.parameter2 === 0 ? 0x80 : 0x90) | event.channel,
               event.parameter1,
@@ -184,7 +186,7 @@ export default class MakiMabiSequence extends AbstractParser<ParserOptions> {
             ];
           } else {
             raw = [
-              channelEventRevTable[event.subtype] | event.channel,
+              channelEventRevTable[event.subType] | event.channel,
               event.parameter1,
               event.parameter2 ?? 0,
             ];
@@ -192,7 +194,7 @@ export default class MakiMabiSequence extends AbstractParser<ParserOptions> {
         } else if (event instanceof MetaEvent) {
           raw = [
             0xff,
-            metaEventRevTable[event.subtype],
+            metaEventRevTable[event.subType],
             ...(event.data as number[]),
           ];
         } else if (event instanceof SystemExclusiveEvent) {

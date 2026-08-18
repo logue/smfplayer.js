@@ -29,11 +29,15 @@ export default class SmfParser extends AbstractParser<
   protected parser: Riff;
 
   constructor(input: Uint8Array, options?: Partial<RiffOptions>) {
-    options!.padding = false;
-    options!.bigEndian = true;
+    const riffOptions: Partial<RiffOptions> = {
+      ...options,
+      padding: false,
+      bigEndian: true,
+    };
 
-    super(input, options);
-    this.parser = new Riff(input, options);
+    super(input, riffOptions);
+    this.parser = new Riff(input, riffOptions);
+    this.parser.parse();
   }
 
   protected parseHeader(): void {

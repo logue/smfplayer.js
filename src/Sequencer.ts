@@ -32,7 +32,7 @@ export default class Sequencer {
 
   track: MergedTrackItem[];
   timer: number;
-  sequence: ParserInterface;
+  sequence: ParserInterface<MidiEvent>;
   enableCC111Loop: boolean;
   enableFalcomLoop: boolean;
   enableMFiLoop: boolean;
@@ -55,7 +55,13 @@ export default class Sequencer {
   constructor(target = '#wml', targetOrigin = '*') {
     this.track = [];
     this.timer = 0;
-    this.sequence = { timeDivision: 96, tracks: [], plainTracks: [] };
+    this.sequence = {
+      timeDivision: 96,
+      numberOfTracks: 0,
+      tempo: 500000,
+      tracks: [],
+      plainTracks: [],
+    };
     this.enableCC111Loop = false;
     this.enableFalcomLoop = false;
     this.enableMFiLoop = false;
@@ -116,7 +122,13 @@ export default class Sequencer {
     this.pause = true;
     this.track = [];
     this.resume = -1;
-    this.sequence = { timeDivision: 96, tracks: [], plainTracks: [] };
+    this.sequence = {
+      timeDivision: 96,
+      numberOfTracks: 0,
+      tempo: 500000,
+      tracks: [],
+      plainTracks: [],
+    };
     this.sequenceName = '';
     this.copyright = '';
     this.lyrics = '';
@@ -187,9 +199,16 @@ export default class Sequencer {
           if (msgEvent.data === 'link,ready') {
             this.ready = true;
             if (this.webMidiLink instanceof HTMLIFrameElement) {
-              this.webMidiLink.style.height =
-                (this.webMidiLink.contentWindow?.document.body.scrollHeight ??
-                  0) + 'px';
+              // contentWindow.document is only accessible for same-origin
+              // iframes; cross-origin WebMidiLink synths (the common case)
+              // throw a SecurityError here, so guard the access.
+              try {
+                this.webMidiLink.style.height =
+                  (this.webMidiLink.contentWindow?.document.body.scrollHeight ??
+                    0) + 'px';
+              } catch {
+                // Cross-origin iframe: height can't be read, ignore.
+              }
             }
             this.playSequence();
           }
@@ -271,9 +290,16 @@ export default class Sequencer {
 
       const resizeHeight = (): void => {
         if (this.webMidiLink instanceof HTMLIFrameElement) {
-          iframe.style.height =
-            (this.webMidiLink.contentWindow?.document.body.scrollHeight ?? 0) +
-            'px';
+          // contentWindow.document is only accessible for same-origin
+          // iframes; cross-origin WebMidiLink synths (the common case)
+          // throw a SecurityError here, so guard the access.
+          try {
+            iframe.style.height =
+              (this.webMidiLink.contentWindow?.document.body.scrollHeight ??
+                0) + 'px';
+          } catch {
+            // Cross-origin iframe: height can't be read, ignore.
+          }
         }
       };
 
@@ -334,7 +360,7 @@ export default class Sequencer {
       do {
         const event = mergedTrack[pos].event;
 
-        switch (event.subtype) {
+        switch (event.subType) {
           case 'TextEvent':
             this.textEvent = this.decoder.decode(
               Uint8Array.from(event.data[0] as ArrayLike<number>)
@@ -390,7 +416,7 @@ export default class Sequencer {
         }
 
         if (
-          event.subtype === 'ControlChange' &&
+          event.subType === 'ControlChange' &&
           (event as ChannelEvent).parameter1 === 111
         ) {
           mark[0] = { pos };
@@ -448,6 +474,7 @@ export default class Sequencer {
   loadMidiFile(buffer: Uint8Array): void {
     const parser = new SmfParser(buffer);
     this.init();
+    parser.parse();
     this.mergeMidiTracks(parser);
   }
 
@@ -485,7 +512,7 @@ export default class Sequencer {
     this.mergeMidiTracks(parser);
   }
 
-  mergeMidiTracks(midi: PlayerSequence | MldMidiTracks): void {
+  mergeMidiTracks(midi: ParserInterface<MidiEvent> | MldMidiTracks): void {
     const mergedTrack: MergedTrackItem[] = [];
     this.track = mergedTrack;
     const tracks = midi.tracks as MidiEvent[][];
@@ -500,11 +527,11 @@ export default class Sequencer {
       const track = tracks[i];
       for (let j = 0; j < track.length; ++j) {
         if (track[j] instanceof MetaEvent && track[j].data) {
-          if (i === 0 && track[j].subtype === 'SequenceTrackName') {
+          if (i === 0 && track[j].subType === 'SequenceTrackName') {
             this.sequenceName = this.decoder.decode(
               Uint8Array.from(track[j].data[0] as ArrayLike<number>)
             );
-          } else if (track[j].subtype === 'CopyrightNotice') {
+          } else if (track[j].subType === 'CopyrightNotice') {
             this.copyright = this.decoder.decode(
               Uint8Array.from(track[j].data[0] as ArrayLike<number>)
             );
@@ -542,7 +569,7 @@ export default class Sequencer {
     );
 
     this.timeTotal = mergedTrack[mergedTrack.length - 1].time;
-    this.sequence = midi as PlayerSequence;
+    this.sequence = midi as ParserInterface<MidiEvent>;
   }
 
   getSequenceName(): string {
