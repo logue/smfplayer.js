@@ -100,29 +100,31 @@ export default class ThreeMacroLanguageEditor extends MakiMabiSequence {
         settings[(Number(propMatch[1]) | 0) - 1] = {
           name: input[block].Name,
           instrument: Number.parseInt(input[block].Patch),
-          panpot: Number.parseInt(input[block].Pan),
+          panpot: Number.parseInt(input[block].Panpot),
         };
       }
     }
 
     // チャンネル番号が飛んでいる場合、mmlsは歯抜けの配列になる
-    const data: (ThreeMleChannelData | undefined)[] = mmls.map((mml, no) => ({
-      mml,
-      name: settings[no]?.name || '',
-      instrument: settings[no]?.instrument || 0,
-      panpot: settings[no]?.panpot || 64,
-    }));
+    const data: (ThreeMleChannelData | undefined)[] = mmls.map((mml, no) => {
+      const panpot = settings[no]?.panpot ?? Number.NaN;
+      return {
+        mml,
+        name: settings[no]?.name || '',
+        instrument: settings[no]?.instrument || 0,
+        // 0は左端を表すので、未指定のときだけ中央にする
+        panpot: Number.isNaN(panpot) ? 64 : panpot,
+      };
+    });
 
     for (const [ch, part] of data.entries()) {
-      if (!part) continue;
+      // 空のチャンネルは飛ばす
+      if (!part?.mml) continue;
 
       let track: MidiEvent[] = [];
-      if (part.mml === '') return;
 
       track.push(
-        new MetaEvent('InsturumentName', 0, 48, [
-          this.encoder.encode(part.name),
-        ])
+        new MetaEvent('InstrumentName', 0, 48, [this.encoder.encode(part.name)])
       );
       track.push(new ChannelEvent('ProgramChange', 0, 96, ch, part.instrument));
       track.push(

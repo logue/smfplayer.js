@@ -114,7 +114,6 @@ export default class MabiIcco extends MakiMabiSequence {
   }
 
   protected parseTracks(): void {
-    let track: MidiEvent[] = [];
     const endTimes: number[] = [];
 
     for (let ch = 0; ch < this.mmiTracks.length; ch++) {
@@ -123,9 +122,10 @@ export default class MabiIcco extends MakiMabiSequence {
       if (!mmlMatch) continue;
 
       const mmls = mmlMatch[0].split(',');
+      let track: MidiEvent[] = [];
 
       track.push(
-        new MetaEvent('InsturumentName', 0, 48, [
+        new MetaEvent('InstrumentName', 0, 48, [
           this.encoder.encode(current.name),
         ])
       );
@@ -136,7 +136,7 @@ export default class MabiIcco extends MakiMabiSequence {
         );
       }
       track.push(
-        new ChannelEvent('ControlChange', 0, 154, ch, 10, current.panpot)
+        new ChannelEvent('ControlChange', 0, 154, ch, 10, current.panpot ?? 64)
       );
 
       for (let chord = 0; chord < current.mml.length; chord++) {

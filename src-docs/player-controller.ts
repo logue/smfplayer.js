@@ -35,6 +35,20 @@ export class PlayerController {
       getElement('volume_value').innerText = value;
     });
 
+    // Loop switches
+    const loopSwitches: [string, (enable: boolean) => void][] = [
+      ['playerloop', enable => this.player.setLoop(enable)],
+      ['cc111loop', enable => this.player.setCC111Loop(enable)],
+      ['falcomloop', enable => this.player.setFalcomLoop(enable)],
+      ['mfi', enable => this.player.setMFiLoop(enable)],
+    ];
+    for (const [id, setEnabled] of loopSwitches) {
+      const input = getInput(id);
+      // ブラウザが復元したチェック状態も反映する
+      setEnabled(input.checked);
+      input.addEventListener('change', () => setEnabled(input.checked));
+    }
+
     // Navigation buttons
     getElement('prev').addEventListener('click', () =>
       this.fileManager.navigateFile('prev')

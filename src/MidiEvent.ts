@@ -21,7 +21,7 @@ export class ChannelEvent extends MidiEvent {
     0x80: 'NoteOff',
     0x90: 'NoteOn',
     0xa0: 'PolyPressure',
-    0xb0: 'ControllerChange',
+    0xb0: 'ControlChange',
     0xc0: 'ProgramChange',
     0xd0: 'ChannelPressure',
     0xe0: 'PitchBend',

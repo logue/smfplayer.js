@@ -51,6 +51,13 @@ export default class Sequencer {
   targetOrigin: string;
   decoder: TextDecoder;
 
+  /** CC#111ループの開始位置 */
+  private cc111Mark: number | null = null;
+  /** Falcomループ（A-B）の開始位置 */
+  private falcomMark: number | null = null;
+  /** MFiループの開始位置と残り回数（キーはループID） */
+  private readonly mfiMarks = new Map<number, { pos: number; count: number }>();
+
   constructor(target = '#wml', targetOrigin = '*') {
     this.track = [];
     this.timer = 0;
@@ -101,14 +108,63 @@ export default class Sequencer {
     this.pause = true;
     this.resume = this.window.performance.now();
 
-    if (this.webMidiLink instanceof HTMLIFrameElement) {
-      for (let i = 0; i < 16; ++i) {
-        this.webMidiLink.contentWindow?.postMessage(
-          'midi,b' + i.toString(16) + ',78,0',
-          this.targetOrigin
-        );
+    this.silence();
+  }
+
+  /** 全チャンネルの発音を止める */
+  private silence(): void {
+    if (!(this.webMidiLink instanceof HTMLIFrameElement)) return;
+    for (let i = 0; i < 16; ++i) {
+      this.webMidiLink.contentWindow?.postMessage(
+        'midi,b' + i.toString(16) + ',78,0',
+        this.targetOrigin
+      );
+    }
+  }
+
+  /** テキスト系メタイベントの内容を文字列にする */
+  private decodeText(event: MidiEvent): string {
+    return this.decoder.decode(
+      Uint8Array.from(event.data[0] as ArrayLike<number>)
+    );
+  }
+
+  /**
+   * マーカーを処理し、ループで戻る場合はその位置を返す
+   * @param text マーカーの内容
+   * @param pos マーカーの位置
+   */
+  private processMarker(text: string, pos: number): number | null {
+    if (this.enableFalcomLoop) {
+      // A-B Loop (Ys Eternal 2 Loop)
+      const name = text.trim();
+      if (name === 'A') {
+        this.falcomMark = pos;
+      } else if (name === 'B' && this.falcomMark !== null) {
+        return this.falcomMark;
       }
     }
+
+    if (this.enableMFiLoop) {
+      const match = /^LOOP_(START|END)=ID:(\d+),COUNT:(-?\d+)$/.exec(text);
+      if (match) {
+        const id = Number(match[2]);
+        const mark = this.mfiMarks.get(id);
+        if (match[1] === 'START') {
+          // ループで戻ってきたときは、残り回数を維持する
+          if (!mark) this.mfiMarks.set(id, { pos, count: Number(match[3]) });
+        } else if (mark) {
+          if (mark.count !== 0) {
+            // 負数は無限ループ
+            if (mark.count > 0) mark.count--;
+            return mark.pos;
+          }
+          this.mfiMarks.delete(id);
+        }
+      }
+    }
+
+    return null;
   }
 
   getWebMidiLink(): HTMLIFrameElement | Worker | null {
@@ -163,6 +219,9 @@ export default class Sequencer {
   initSequence(): void {
     this.tempo = 500000;
     this.position = 0;
+    this.cc111Mark = null;
+    this.falcomMark = null;
+    this.mfiMarks.clear();
     this.sendInitMessage();
     this.pause = false;
   }
@@ -346,9 +405,8 @@ export default class Sequencer {
     const mergedTrack = this.track ?? [];
     const webMidiLink = (this.webMidiLink as HTMLIFrameElement).contentWindow!;
     let pos = this.position ?? 0;
-    const mark: Array<{ pos: number; count?: number } | null> = [];
 
-    const update = (): number | void => {
+    const update = (): void => {
       const time = mergedTrack[pos].time;
       const length = mergedTrack.length;
       let procTime = window.performance.now();
@@ -358,58 +416,30 @@ export default class Sequencer {
         return;
       }
 
+      /** ループの開始位置に戻る。戻り先が同時刻の場合は、無限に回り続けるため戻らない */
+      const jump = (to: number | null): boolean => {
+        if (to === null || mergedTrack[to].time >= time) return false;
+        // 戻ると以降のノートオフが送られないため、鳴っている音を止める
+        this.silence();
+        pos = to;
+        this.position = pos;
+        this.time = time;
+        this.timer = this.window.setTimeout(update, 0);
+        return true;
+      };
+
       do {
         const event = mergedTrack[pos].event;
 
         switch (event.subType) {
           case 'TextEvent':
-            this.textEvent = this.decoder.decode(
-              Uint8Array.from(event.data[0] as ArrayLike<number>)
-            );
+            this.textEvent = this.decodeText(event);
             break;
           case 'Lyrics':
-            this.lyrics = this.decoder.decode(
-              Uint8Array.from(event.data[0] as ArrayLike<number>)
-            );
+            this.lyrics = this.decodeText(event);
             break;
-          case 'Maker':
-            if (this.enableFalcomLoop) {
-              switch (event.data[0]) {
-                case 'A':
-                  mark[0] = { pos };
-                  break;
-                case 'B':
-                  if (mark[0] && typeof mark[0].pos === 'number') {
-                    pos = mark[0].pos;
-                    this.timer = this.window.setTimeout(update, 0);
-                    this.position = pos;
-                    return;
-                  }
-                  break;
-              }
-            }
-            if (this.enableMFiLoop) {
-              const matchResult = new RegExp(
-                /^LOOP_(START|END)=ID:(\d+),COUNT:(-?\d+)$/
-              ).exec(event.data[0] as string);
-              if (matchResult) {
-                const id = Number(matchResult[2]);
-                if (matchResult[1] === 'START') {
-                  mark[id] ??= { pos, count: Number(matchResult[3]) };
-                } else if (matchResult[1] === 'END') {
-                  const tmp = mark[id];
-                  if (tmp && (tmp.count ?? 0) !== 0) {
-                    if ((tmp.count ?? 0) > 0) tmp.count = (tmp.count ?? 0) - 1;
-                    pos = tmp.pos;
-                    this.timer = this.window.setTimeout(update, 0);
-                    this.position = pos;
-                    return;
-                  } else {
-                    mark[id] = null;
-                  }
-                }
-              }
-            }
+          case 'Marker':
+            if (jump(this.processMarker(this.decodeText(event), pos))) return;
             break;
           case 'SetTempo':
             this.tempo = event.data[0] as number;
@@ -421,7 +451,7 @@ export default class Sequencer {
           event.subType === 'ControlChange' &&
           event.parameter1 === 111
         ) {
-          mark[0] = { pos };
+          this.cc111Mark = pos;
         }
 
         webMidiLink.postMessage(
@@ -429,6 +459,9 @@ export default class Sequencer {
           this.targetOrigin
         );
       } while (pos < length && mergedTrack[pos].time === time);
+
+      this.position = pos;
+      this.time = time;
 
       if (pos < length) {
         procTime = this.window.performance.now() - procTime;
@@ -438,27 +471,17 @@ export default class Sequencer {
             (mergedTrack[pos].time - time - procTime) *
             (1 / this.tempoRate)
         );
-      } else {
-        this.pause = true;
-        if (
-          this.enableCC111Loop &&
-          mark[0] &&
-          typeof mark[0].pos === 'number'
-        ) {
-          pos = mark[0].pos;
-        } else if (this.enableLoop) {
-          this.initSequence();
-          this.playSequence();
-        }
+        return;
       }
 
-      this.position = pos;
-      this.time = time;
-
-      if (this.timeTotal === time) {
-        this.onSequenceEnd();
-        return 2;
+      // 最後まで演奏した
+      if (this.enableCC111Loop && jump(this.cc111Mark)) return;
+      if (this.enableLoop) {
+        this.initSequence();
+        this.playSequence();
+        return;
       }
+      this.onSequenceEnd();
     };
 
     if (this.pause) {

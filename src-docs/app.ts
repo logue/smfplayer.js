@@ -41,7 +41,6 @@ export class Application {
 
   initialize(): void {
     // Initialize player
-    this.player.setLoop(getInput('playerloop').checked);
     this.player.setTempoRate(Number(getInput('tempo').value));
     this.player.setMasterVolume(
       Number(getInput('volume').value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER

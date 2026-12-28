@@ -119,7 +119,7 @@ export default class SmfParser extends AbstractParser<
 
       if (eventType !== 0xf) {
         event = new ChannelEvent(
-          ChannelEvent.table[eventType],
+          ChannelEvent.table[eventType << 4],
           deltaTime,
           totalTime,
           channel,
@@ -225,7 +225,7 @@ export default class SmfParser extends AbstractParser<
         event.subType === 'NoteOn' &&
         event.parameter2 === 0
       ) {
-        event.subType = ChannelEvent.table[8];
+        event.subType = ChannelEvent.table[0x80];
         plainBytes = new Uint8Array([
           0x80 | event.channel,
           event.parameter1,

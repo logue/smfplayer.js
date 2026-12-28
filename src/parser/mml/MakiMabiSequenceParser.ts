@@ -116,7 +116,6 @@ export default class MakiMabiSequence extends AbstractParser<
   }
 
   protected parseTracks(): void {
-    let track: MidiEvent[] = [];
     const endTimes: number[] = [];
     let ch = 0;
 
@@ -124,15 +123,16 @@ export default class MakiMabiSequence extends AbstractParser<
       if (!Object.hasOwn(this.source, part)) continue;
 
       const currentPart = this.source[part];
+      let track: MidiEvent[] = [];
       const mmls = [
         currentPart.ch0_mml,
         currentPart.ch1_mml,
         currentPart.ch2_mml,
       ];
-      const panpot = Number.parseInt(currentPart.panpot) + 64;
+      const panpot = (Number.parseInt(currentPart.panpot) || 0) + 64;
 
       track.push(
-        new MetaEvent('InsturumentName', 0, 48, [
+        new MetaEvent('InstrumentName', 0, 48, [
           this.encoder.encode(currentPart.name),
         ])
       );
