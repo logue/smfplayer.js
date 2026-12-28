@@ -106,7 +106,7 @@ For more details, please refer to the source code in [demo](./src-docs/). (Altho
 Entry point is `SMF`.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@logue/smfplayer@latest/dist/smfplayer.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@logue/smfplayer@latest/dist/smfplayer.iife.js"></script>
 <script>
   const player = new SMF.Player();
   // ...
