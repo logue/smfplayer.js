@@ -1,13 +1,12 @@
-import { MetaEvent, MidiEvent, ChannelEvent } from '@/MidiEvent';
+import type ParserInterface from '@/interfaces/ParserInterface';
+import { MetaEvent, type MidiEvent, ChannelEvent } from '@/MidiEvent';
 import { SmfParser, MldParser } from '@/parser';
-import { MldMidiTracks } from '@/parser/MldParser';
 import {
   MabiIcco,
   MakiMabiSequence,
   MapleStory2Mml,
   ThreeMacroLanguageEditor,
 } from '@/parser/mml';
-import ParserInterface from './interfaces/ParserInterface';
 
 export interface MergedTrackItem {
   track: number;
@@ -189,7 +188,7 @@ export default class Sequencer {
         ev => {
           const msgEvent = ev;
           if (
-            msgEvent.origin !== '*' &&
+            this.targetOrigin !== '*' &&
             msgEvent.origin !== this.targetOrigin
           ) {
             throw new Error(
@@ -246,7 +245,9 @@ export default class Sequencer {
     this.sendGmReset();
   }
 
-  setWebMidiLink(port: string | Worker = import.meta.env.VITE_WML_URL): void {
+  setWebMidiLink(
+    port: string | Worker = import.meta.env.VITE_WML_URL || './wml.html'
+  ): void {
     const process = (ev: Event): void => {
       const msgEvent = ev as MessageEvent;
       if (typeof msgEvent.data === 'string') {
@@ -416,8 +417,9 @@ export default class Sequencer {
         }
 
         if (
+          event instanceof ChannelEvent &&
           event.subType === 'ControlChange' &&
-          (event as ChannelEvent).parameter1 === 111
+          event.parameter1 === 111
         ) {
           mark[0] = { pos };
         }
@@ -480,8 +482,9 @@ export default class Sequencer {
 
   loadMldFile(buffer: Uint8Array): void {
     const parser = new MldParser(buffer);
-    this.init();
-    this.mergeMidiTracks(parser.convertToMidiTracks());
+    parser.parse();
+    // 一旦SMFに変換してから読み込む
+    this.loadMidiFile(parser.convertToMidiTracks());
   }
 
   loadMs2MmlFile(buffer: Uint8Array): void {
@@ -512,16 +515,11 @@ export default class Sequencer {
     this.mergeMidiTracks(parser);
   }
 
-  mergeMidiTracks(midi: ParserInterface<MidiEvent> | MldMidiTracks): void {
+  mergeMidiTracks(midi: ParserInterface<MidiEvent>): void {
     const mergedTrack: MergedTrackItem[] = [];
     this.track = mergedTrack;
-    const tracks = midi.tracks as MidiEvent[][];
-    const trackPosition = new Array<number>(tracks.length);
-    const plainTracks = midi.plainTracks as (number[] | Uint8Array)[][];
-
-    for (let i = 0; i < tracks.length; ++i) {
-      trackPosition[i] = 0;
-    }
+    const tracks = midi.tracks;
+    const plainTracks = midi.plainTracks;
 
     for (let i = 0; i < tracks.length; ++i) {
       const track = tracks[i];
@@ -545,9 +543,7 @@ export default class Sequencer {
           event: track[j],
           webMidiLink:
             'midi,' +
-            Array.prototype.map
-              .call(plainTracks[i][j], (a: number) => a.toString(16))
-              .join(','),
+            Array.from(plainTracks[i][j], byte => byte.toString(16)).join(','),
         });
       }
     }
@@ -569,7 +565,7 @@ export default class Sequencer {
     );
 
     this.timeTotal = mergedTrack[mergedTrack.length - 1].time;
-    this.sequence = midi as ParserInterface<MidiEvent>;
+    this.sequence = midi;
   }
 
   getSequenceName(): string {

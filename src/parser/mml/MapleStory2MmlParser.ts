@@ -1,7 +1,7 @@
-import MakiMabiSequence from './MakiMabiSequenceParser';
-
 import { MetaEvent, MidiEvent } from '@/MidiEvent';
 import PSGConverter from '@/PSGConverter';
+
+import MakiMabiSequence from './MakiMabiSequenceParser';
 
 /**
  * @classdesc MapleStory2 Mml Parser
@@ -18,13 +18,17 @@ export default class MapleStory2Mml extends MakiMabiSequence {
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(
-      String.fromCodePoint.apply(
-        '',
-        Array.from(new Uint16Array(input.buffer as ArrayBuffer))
-      ),
+      // BOMが残っているとXML宣言の前に文字がある扱いになり、パースに失敗する
+      this.text.replace(/^\uFEFF/, ''),
       'text/xml'
     );
     this.ms2Input = doc.querySelectorAll('ms2 > *');
+  }
+
+  /** ヘッダに相当する情報が無い形式なので、トラックのみを処理する */
+  public parse(): void {
+    this.parseTracks();
+    this.toPlainTrack();
   }
 
   protected parseTracks(): void {

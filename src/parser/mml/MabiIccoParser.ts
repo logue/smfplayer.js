@@ -1,5 +1,3 @@
-import MakiMabiSequence from './MakiMabiSequenceParser';
-
 import {
   MetaEvent,
   ChannelEvent,
@@ -7,6 +5,8 @@ import {
   MidiEvent,
 } from '@/MidiEvent';
 import PSGConverter from '@/PSGConverter';
+
+import MakiMabiSequence from './MakiMabiSequenceParser';
 
 /**
  * @classdesc MabiIcco MML File Parser
@@ -39,24 +39,11 @@ export default class MabiIcco extends MakiMabiSequence {
 
   constructor(input: Uint8Array) {
     super(input);
-    // Ensure source is treated as a string before splitting (fixes TS errors when
-    // `this.source` may be typed as a Record or other non-string)
-    this.mmiLines = String(this.source).split(/\r\n|\r|\n/);
-    this.mmiTracks = [];
-    this.tracks = [];
-    this.plainTracks = [];
-    this.numberOfTracks = 1;
-    this.timeDivision = 96;
-    this.tempo = 120;
+    // 独自形式なので、INIとしてではなく行単位で処理する
+    this.mmiLines = this.text.split(/\r\n|\r|\n/);
   }
 
-  parse(): void {
-    this.parseHeader();
-    this.parseTracks();
-    this.toPlainTrack();
-  }
-
-  parseHeader(): void {
+  protected parseHeader(): void {
     const ret: Record<string, unknown> & { track: MabiIccoTrack[] } = {
       track: [],
     };
@@ -86,8 +73,8 @@ export default class MabiIcco extends MakiMabiSequence {
 
     this.title = (ret.title as string) ?? '';
     this.author = (ret.author as string) ?? '';
-    const mmiTempo =
-      ret.tempo === '' ? ['0', '120'] : (ret.tempo as string).split('T');
+    // 「Tick位置T テンポ」の形式。未指定時は120とする
+    const mmiTempo = ((ret.tempo as string) ?? '').split('T');
     this.timeDivision = 96;
     this.tempo = Number.parseInt(mmiTempo[1]) || 120;
     const timeSig = ((ret.time as string) ?? '4/4').split('/');
@@ -126,7 +113,7 @@ export default class MabiIcco extends MakiMabiSequence {
     this.mmiTracks = ret.track;
   }
 
-  parseTracks(): void {
+  protected parseTracks(): void {
     let track: MidiEvent[] = [];
     const endTimes: number[] = [];
 

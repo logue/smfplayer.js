@@ -1,5 +1,3 @@
-import MakiMabiSequence from './MakiMabiSequenceParser';
-
 import {
   MetaEvent,
   ChannelEvent,
@@ -7,6 +5,8 @@ import {
   MidiEvent,
 } from '@/MidiEvent';
 import PSGConverter from '@/PSGConverter';
+
+import MakiMabiSequence from './MakiMabiSequenceParser';
 
 /**
  * @classdesc Three Macro Language Editor (3MLE) mml file Parser
@@ -23,7 +23,6 @@ interface ThreeMleSettings {
   TimeSignatureNN: string;
   TimeSignatureDD: string;
   Memo: string;
-  [key: string]: string;
 }
 
 interface ThreeMleChannelData {
@@ -34,13 +33,8 @@ interface ThreeMleChannelData {
 }
 
 export default class ThreeMacroLanguageEditor extends MakiMabiSequence {
-  constructor(input: Uint8Array) {
-    super(input);
-  }
-
-  parseHeader(): void {
-    const header = (this.input as unknown as Record<string, ThreeMleSettings>)
-      .Settings;
+  protected parseHeader(): void {
+    const header: Partial<ThreeMleSettings> = this.source.Settings ?? {};
     this.title = header.Title ?? '';
     this.author = header.Source ?? '';
     this.timeDivision = header.TimeBase ? Number.parseInt(header.TimeBase) : 32;
@@ -76,12 +70,12 @@ export default class ThreeMacroLanguageEditor extends MakiMabiSequence {
     headerTrack.push(new MetaEvent('EndOfTrack', 0, 0));
     this.tracks.push(headerTrack);
 
-    const inputRecord = this.input as unknown as Record<string, unknown>;
-    delete inputRecord['3MLE EXTENSION'];
-    delete inputRecord['Settings'];
+    // 3MLE EXTENSION、Settingsを取り除く
+    delete this.source['3MLE EXTENSION'];
+    delete this.source.Settings;
   }
 
-  parseTracks(): void {
+  protected parseTracks(): void {
     const input = this.source;
     const endTimes: number[] = [];
     const mmls: string[] = [];
@@ -92,7 +86,7 @@ export default class ThreeMacroLanguageEditor extends MakiMabiSequence {
     }> = [];
 
     for (const block in input) {
-      if (!Object.prototype.hasOwnProperty.call(input, block)) continue;
+      if (!Object.hasOwn(input, block)) continue;
 
       const channelMatch = /^Channel(\d+)$/i.exec(block);
       if (channelMatch) {
@@ -111,63 +105,35 @@ export default class ThreeMacroLanguageEditor extends MakiMabiSequence {
       }
     }
 
-    const data: ThreeMleChannelData[] = [];
-    for (const no in mmls) {
-      if (!Object.hasOwn(mmls, no)) continue;
-      if (settings[Number(no)]) {
-        data[Number(no)] = {
-          mml: mmls[Number(no)],
-          name: settings[Number(no)].name || '',
-          instrument: settings[Number(no)].instrument || 0,
-          panpot: settings[Number(no)].panpot || 64,
-        };
-      } else {
-        data[Number(no)] = {
-          mml: mmls[Number(no)],
-          name: '',
-          instrument: 0,
-          panpot: 64,
-        };
-      }
-    }
+    // チャンネル番号が飛んでいる場合、mmlsは歯抜けの配列になる
+    const data: (ThreeMleChannelData | undefined)[] = mmls.map((mml, no) => ({
+      mml,
+      name: settings[no]?.name || '',
+      instrument: settings[no]?.instrument || 0,
+      panpot: settings[no]?.panpot || 64,
+    }));
 
-    for (const part in data) {
-      if (!Object.hasOwn(data, part)) continue;
+    for (const [ch, part] of data.entries()) {
+      if (!part) continue;
 
-      const ch = Number(part) || 0;
       let track: MidiEvent[] = [];
-      if (data[Number(part)].mml === '') return;
+      if (part.mml === '') return;
 
       track.push(
         new MetaEvent('InsturumentName', 0, 48, [
-          this.encoder.encode(data[Number(part)].name),
+          this.encoder.encode(part.name),
         ])
       );
+      track.push(new ChannelEvent('ProgramChange', 0, 96, ch, part.instrument));
       track.push(
-        new ChannelEvent(
-          'ProgramChange',
-          0,
-          96,
-          ch,
-          data[Number(part)].instrument
-        )
-      );
-      track.push(
-        new ChannelEvent(
-          'ControlChange',
-          0,
-          154,
-          ch,
-          10,
-          data[Number(part)].panpot
-        )
+        new ChannelEvent('ControlChange', 0, 154, ch, 10, part.panpot)
       );
 
       const mml2Midi = new PSGConverter({
         timeDivision: this.timeDivision,
         channel: ch,
         timeOffset: 386,
-        mml: data[Number(part)].mml,
+        mml: part.mml,
       });
       track = track.concat(mml2Midi.events);
       endTimes.push(mml2Midi.endTime);

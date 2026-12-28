@@ -1,4 +1,4 @@
-import type { RiffChunk } from './interfaces/RiffChunk';
+import type { RiffChunk } from '@/interfaces/RiffChunk';
 import type { RiffOptions } from '@/interfaces/RiffOptions';
 
 /**
@@ -65,7 +65,8 @@ export class Riff {
    * @returns Chunk ID
    */
   private readChunkId(data: Uint8Array, offset: number): string {
-    return String.fromCodePoint(
+    // 末尾が欠けたデータではundefinedが渡るため、例外を投げるfromCodePointは使えない
+    return String.fromCharCode(
       data[offset],
       data[offset + 1],
       data[offset + 2],
@@ -123,7 +124,7 @@ export class Riff {
   /**
    * @param index Chunk index.
    */
-  public getChunk(index: number): RiffChunk {
+  public getChunk(index: number): RiffChunk | undefined {
     return this.chunkList[index];
   }
 

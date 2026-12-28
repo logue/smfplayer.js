@@ -1,9 +1,6 @@
 import { convert } from 'encoding-japanese';
 
-import AbstractParser from './AbstractParser';
-
 import type { RiffOptions } from '@/interfaces/RiffOptions';
-
 import {
   ChannelEvent,
   SystemExclusiveEvent,
@@ -12,6 +9,8 @@ import {
 } from '@/MidiEvent';
 import { Riff } from '@/Riff';
 import SmfFormat, { type SmfFormatType } from '@/types/SmfFormat';
+
+import AbstractParser from './AbstractParser';
 
 /**
  * @classdesc Standard Midi File Parser class
@@ -55,7 +54,14 @@ export default class SmfParser extends AbstractParser<
     this.timeDivision = (data[ip] << 8) | data[ip + 1];
   }
 
-  parseTracks(): void {
+  protected parseTracks(): void {
+    for (let i = 0; i < this.numberOfTracks; ++i) {
+      this.parseTrack();
+    }
+  }
+
+  /** トラックチャンクを１つ解析する */
+  private parseTrack(): void {
     const chunk = this.parser.getChunk(this.chunkIndex++);
 
     if (chunk?.type !== 'MTrk') {

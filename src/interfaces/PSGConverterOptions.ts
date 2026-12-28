@@ -1,6 +1,6 @@
-import type ParserOptions from './ParserOptions';
-
 import { type OctaveModeType } from '@/types/OctaveMode';
+
+import type ParserOptions from './ParserOptions';
 
 export default interface PSGConverterOptions extends ParserOptions {
   /** 対象チャンネル */

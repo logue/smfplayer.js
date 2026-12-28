@@ -1,6 +1,5 @@
 import type ParserInterface from '@/interfaces/ParserInterface';
 import type ParserOptions from '@/interfaces/ParserOptions';
-
 import { MidiEvent } from '@/MidiEvent';
 
 export default abstract class Parser<

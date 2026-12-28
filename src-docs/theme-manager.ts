@@ -1,22 +1,30 @@
-import { CONSTANTS } from './constants.js';
+import type Player from '@/Sequencer';
+
+import { CONSTANTS, type Theme } from './constants';
+
+const isTheme = (value: unknown): value is Theme =>
+  value === 'light' || value === 'dark' || value === 'auto';
 
 /**
  * Theme Manager
  */
 export class ThemeManager {
-  constructor(player) {
+  private readonly player: Player;
+
+  constructor(player: Player) {
     this.player = player;
   }
 
-  getStoredTheme() {
-    return localStorage.getItem('theme');
+  private getStoredTheme(): Theme | null {
+    const theme = localStorage.getItem('theme');
+    return isTheme(theme) ? theme : null;
   }
 
-  setStoredTheme(theme) {
+  private setStoredTheme(theme: Theme): void {
     localStorage.setItem('theme', theme);
   }
 
-  getPreferredTheme() {
+  private getPreferredTheme(): Theme {
     const storedTheme = this.getStoredTheme();
     if (storedTheme) {
       return storedTheme;
@@ -26,7 +34,7 @@ export class ThemeManager {
       : 'light';
   }
 
-  setTheme(theme) {
+  private setTheme(theme: Theme): void {
     const effectiveTheme =
       theme === 'auto' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -35,19 +43,16 @@ export class ThemeManager {
 
     document.documentElement.dataset.bsTheme = effectiveTheme;
 
-    const midiMessage =
-      CONSTANTS.THEME_MIDI_MESSAGES[theme] ||
-      CONSTANTS.THEME_MIDI_MESSAGES.auto;
-    this.player.sendRawMidiMessage(midiMessage);
+    this.player.sendRawMidiMessage(CONSTANTS.THEME_MIDI_MESSAGES[theme]);
   }
 
-  showActiveTheme(theme, focus = false) {
-    const themeSwitcher = document.querySelector('#bd-theme');
+  private showActiveTheme(theme: Theme, focus = false): void {
+    const themeSwitcher = document.querySelector<HTMLElement>('#bd-theme');
     if (!themeSwitcher) return;
 
     const themeSwitcherText = document.querySelector('#bd-theme-text');
     const activeThemeIcon = document.querySelector('.theme-icon-active use');
-    const btnToActive = document.querySelector(
+    const btnToActive = document.querySelector<HTMLElement>(
       `[data-bs-theme-value="${theme}"]`
     );
 
@@ -55,7 +60,7 @@ export class ThemeManager {
 
     const svgOfActiveBtn = btnToActive
       .querySelector('svg use')
-      .getAttribute('href');
+      ?.getAttribute('href');
 
     document.querySelectorAll('[data-bs-theme-value]').forEach(element => {
       element.classList.remove('active');
@@ -64,9 +69,11 @@ export class ThemeManager {
 
     btnToActive.classList.add('active');
     btnToActive.setAttribute('aria-pressed', 'true');
-    activeThemeIcon.setAttribute('href', svgOfActiveBtn);
+    if (svgOfActiveBtn) {
+      activeThemeIcon?.setAttribute('href', svgOfActiveBtn);
+    }
 
-    const themeSwitcherLabel = `${themeSwitcherText.textContent} (${btnToActive.dataset.bsThemeValue})`;
+    const themeSwitcherLabel = `${themeSwitcherText?.textContent ?? ''} (${theme})`;
     themeSwitcher.setAttribute('aria-label', themeSwitcherLabel);
 
     if (focus) {
@@ -74,7 +81,7 @@ export class ThemeManager {
     }
   }
 
-  initialize() {
+  initialize(): void {
     this.setTheme(this.getPreferredTheme());
     this.showActiveTheme(this.getPreferredTheme());
 
@@ -90,6 +97,7 @@ export class ThemeManager {
     document.querySelectorAll('[data-bs-theme-value]').forEach(toggle => {
       toggle.addEventListener('click', () => {
         const theme = toggle.getAttribute('data-bs-theme-value');
+        if (!isTheme(theme)) return;
         this.setStoredTheme(theme);
         this.setTheme(theme);
         this.showActiveTheme(theme, true);

@@ -1,5 +1,4 @@
 import type PSGConverterOptions from '@/interfaces/PSGConverterOptions';
-
 import { ChannelEvent, MetaEvent, MidiEvent } from '@/MidiEvent';
 import OctaveMode, { type OctaveModeType } from '@/types/OctaveMode';
 
@@ -45,7 +44,7 @@ export default class PSGConverter implements PSGConverterOptions {
   minNote: number;
   maxNote: number;
 
-  constructor(optParams: Partial<PSGConverterOptions>) {
+  constructor(optParams: Partial<PSGConverterOptions> = {}) {
     this.timeDivision = optParams.timeDivision
       ? Number(optParams.timeDivision)
       : 96;

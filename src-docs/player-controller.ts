@@ -1,0 +1,123 @@
+import type Player from '@/Sequencer';
+
+import { CONSTANTS } from './constants';
+import { getElement, getInput, getSelect } from './dom';
+import type { FileManager } from './file-manager';
+
+/**
+ * Player Controller
+ */
+export class PlayerController {
+  private readonly player: Player;
+  private readonly fileManager: FileManager;
+
+  constructor(player: Player, fileManager: FileManager) {
+    this.player = player;
+    this.fileManager = fileManager;
+  }
+
+  initializeControls(): void {
+    // Tempo control
+    const tempo = getInput('tempo');
+    tempo.addEventListener('change', () => {
+      const value = tempo.value;
+      this.player.setTempoRate(Number(value));
+      getElement('tempo_value').innerText = value;
+    });
+
+    // Volume control
+    const volume = getInput('volume');
+    volume.addEventListener('change', () => {
+      const value = volume.value;
+      this.player.setMasterVolume(
+        Number(value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
+      );
+      getElement('volume_value').innerText = value;
+    });
+
+    // Navigation buttons
+    getElement('prev').addEventListener('click', () =>
+      this.fileManager.navigateFile('prev')
+    );
+
+    getElement('next').addEventListener('click', () =>
+      this.fileManager.navigateFile('next')
+    );
+
+    // Play/Pause button
+    getElement('play').addEventListener('click', () => {
+      if (this.player.pause) {
+        this.player.play();
+      } else {
+        this.player.stop();
+      }
+    });
+
+    // Stop button
+    getElement('stop').addEventListener('click', () => {
+      void this.fileManager.handleSelect();
+      history.pushState('', document.title, window.location.pathname);
+      setTimeout(() => this.player.stop(), 51);
+    });
+
+    // Panic button
+    getElement('panic').addEventListener('click', () =>
+      this.player.sendAllSoundOff()
+    );
+
+    // Reset button
+    getElement('reset').addEventListener('click', () =>
+      this.player.sendGmReset()
+    );
+
+    // Download button
+    getElement('download').addEventListener('click', () => {
+      void this.fileManager.downloadCurrentFile();
+    });
+
+    // Synth selector
+    const synth = getSelect('synth');
+    synth.addEventListener('change', () => {
+      this.player.stop();
+      this.player.setWebMidiLink(synth.value);
+    });
+  }
+
+  setupDragAndDrop(): void {
+    const playerCard = getElement('player');
+
+    playerCard.addEventListener(
+      'drop',
+      event => {
+        const dt = event.dataTransfer;
+        if (dt?.files.length) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.fileManager.handleFile(dt.files[0]);
+        }
+        playerCard.classList.remove('bg-info');
+      },
+      false
+    );
+
+    playerCard.addEventListener(
+      'dragover',
+      event => {
+        event.preventDefault();
+        event.stopPropagation();
+        playerCard.classList.add('bg-info');
+      },
+      false
+    );
+
+    playerCard.addEventListener(
+      'dragleave',
+      event => {
+        event.preventDefault();
+        event.stopPropagation();
+        playerCard.classList.remove('bg-info');
+      },
+      false
+    );
+  }
+}

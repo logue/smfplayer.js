@@ -1,7 +1,7 @@
-import { MidiEvent } from '@/MidiEvent';
-import AbstractParser from './AbstractParser';
-
 import type ParserOptions from '@/interfaces/ParserOptions';
+import { MidiEvent } from '@/MidiEvent';
+
+import AbstractParser from './AbstractParser';
 /**
  * @classdesc Mld Parser Class
  * @author    imaya
@@ -43,13 +43,6 @@ export interface MfiMessage extends MidiEvent {
   instrument?: number;
 }
 
-export interface MldMidiTracks {
-  timeDivision: number;
-  track: unknown[];
-  tracks: MfiMessage[][];
-  plainTracks: number[][][];
-}
-
 interface EditInstrumentOperator {
   ML: number;
   VIV: number;
@@ -79,7 +72,7 @@ export default class MldParser extends AbstractParser<
   dataInformation: Partial<MldDataInformation> = {};
 
   constructor(input: Uint8Array, options?: ParserOptions) {
-    super(input, options);
+    super(input, { ...options, timeDivision: options?.timeDivision ?? 48 });
 
     const signature = String.fromCodePoint(
       input[this.ip++],
@@ -111,7 +104,7 @@ export default class MldParser extends AbstractParser<
     };
   }
 
-  parseHeader(): void {
+  protected parseHeader(): void {
     const input = this.input;
     let ip = this.ip;
     const dataInformation: Partial<MldDataInformation> = (this.dataInformation =
@@ -164,7 +157,7 @@ export default class MldParser extends AbstractParser<
     this.ip = ip;
   }
 
-  parseTracks(): void {
+  protected parseTracks(): void {
     const input = this.input;
     let ip = this.ip;
     this.tracks = [];
@@ -259,7 +252,8 @@ export default class MldParser extends AbstractParser<
           subType: 'Note',
           type: 'note',
           value: {},
-          velocity: 100,
+          // 拡張ステータスが無い場合の値。6bit値なので63が最大
+          velocity: 63,
           voice: 0,
           deltaTime: 0,
           time: 0,
@@ -274,6 +268,7 @@ export default class MldParser extends AbstractParser<
           message.subType = 'Note';
           message.voice = status >> 6;
           message.key = status & 0x3f;
+          message.length = input[ip++];
           if (this.dataInformation.note === 1) {
             const extendStatus = input[ip++];
             message.velocity = extendStatus >> 2;
@@ -456,18 +451,10 @@ export default class MldParser extends AbstractParser<
   }
 
   /**
-   * Convert MLD tracks to SMF-compatible track structure
+   * Convert MLD tracks to Standard MIDI File binary
    */
-  convertToMidiTracks(): MldMidiTracks {
-    const result: MldMidiTracks = {
-      timeDivision: this.timeDivision,
-      track: [],
-      tracks: [],
-      plainTracks: [],
-    };
-
-    const tracks = result.tracks;
-    const plainTracks = result.plainTracks;
+  convertToMidiTracks(): Uint8Array {
+    const plainTracks: number[][][] = [];
     const mfiTracks = this.tracks;
     const channelTime: number[] = [];
 
@@ -557,7 +544,6 @@ export default class MldParser extends AbstractParser<
         return 0;
       });
 
-      tracks[i] = [] as MfiMessage[];
       let channel: number; // populated in loop below
 
       for (const element of tmpTrack) {
@@ -747,7 +733,7 @@ export default class MldParser extends AbstractParser<
       }
     }
 
-    return result;
+    return this.toSMF(plainTracks);
   }
 
   applyOctaveShift(key: number, octaveShift: number): number {
@@ -780,13 +766,8 @@ export default class MldParser extends AbstractParser<
       TimeDivision & 0xff,
     ];
 
-    const stringToArray = (str: string): number[] => {
-      const array: number[] = new Array(str.length);
-      for (let i = 0; i < str.length; ++i) {
-        array[i] = str.codePointAt(i) ?? 0;
-      }
-      return array;
-    };
+    const stringToArray = (str: string): number[] =>
+      Array.from({ length: str.length }, (_, i) => str.charCodeAt(i));
 
     if (this.dataInformation.copy) {
       let copy = stringToArray(this.dataInformation.copy);

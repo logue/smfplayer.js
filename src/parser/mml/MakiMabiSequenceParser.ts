@@ -1,15 +1,15 @@
 import { convert } from 'encoding-japanese';
 import { parse } from 'ini';
 
+import type ParserOptions from '@/interfaces/ParserOptions';
 import {
   MetaEvent,
   ChannelEvent,
   SystemExclusiveEvent,
   MidiEvent,
 } from '@/MidiEvent';
-import PSGConverter from '@/PSGConverter';
-import ParserOptions from '@/interfaces/ParserOptions';
 import AbstractParser from '@/parser/AbstractParser';
+import PSGConverter from '@/PSGConverter';
 
 /**
  * @classdesc MakiMabi Sequence File Parser
@@ -19,7 +19,7 @@ import AbstractParser from '@/parser/AbstractParser';
  * @license   MIT
  */
 
-interface MmsInformation extends MidiEvent {
+interface MmsInformation {
   /** タイトル */
   title: string;
   /** 作者 */
@@ -31,6 +31,16 @@ interface MmsInformation extends MidiEvent {
   /** 拍子の分母ｓ */
   rythmBase: string;
 }
+
+/** イベント名からステータス値を引くテーブルを作る */
+const reverseTable = (table: Record<number, string>): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(table).map(([key, value]) => [value, Number(key)])
+  );
+
+/** イベントデータをバイト列にする（数値以外は0で埋める） */
+const toBytes = (data: MidiEvent['data']): number[] =>
+  data.map(value => (typeof value === 'number' ? value : 0));
 
 export default class MakiMabiSequence extends AbstractParser<
   ParserOptions,
@@ -45,21 +55,20 @@ export default class MakiMabiSequence extends AbstractParser<
 
   protected title: string = '';
   protected author: string = '';
-  protected source: Record<string, Record<string, string>> = {};
-  public numberOfTracks: number = 0;
-
-  public timeDivision: number = 96;
+  /** UTF-16に変換した入力ファイルの内容 */
+  protected readonly text: string;
+  /** INIとしてパースした入力ファイルの内容 */
+  protected source: Record<string, Record<string, string>>;
 
   constructor(input: Uint8Array, options?: ParserOptions) {
-    super(input, options);
+    super(input, { ...options, timeDivision: options?.timeDivision ?? 96 });
     this.encoder = new TextEncoder();
-    this.source = parse(
-      convert(input, {
-        to: 'UNICODE',
-        from: 'AUTO',
-        type: 'string',
-      }) as string
-    );
+    this.text = convert(input, {
+      to: 'UNICODE',
+      from: 'AUTO',
+      type: 'string',
+    }) as string;
+    this.source = parse(this.text);
   }
 
   public parse(): void {
@@ -69,7 +78,7 @@ export default class MakiMabiSequence extends AbstractParser<
   }
 
   protected parseHeader(): void {
-    const header = (this.source.infomation ?? {}) as unknown as MmsInformation; // mms側のスペルミスでinfomationになっている
+    const header = (this.source.infomation ?? {}) as Partial<MmsInformation>; // mms側のスペルミスでinfomationになっている
     this.title = header.title ?? '';
     this.author = header.auther ?? '';
     this.timeDivision = header.timeBase ? Number.parseInt(header.timeBase) : 96;
@@ -156,59 +165,36 @@ export default class MakiMabiSequence extends AbstractParser<
     this.numberOfTracks = this.tracks.length;
   }
 
+  /** WebMidiLink信号に変換 */
   protected toPlainTrack(): void {
-    const channelEventRevTable = Object.fromEntries(
-      Object.entries(ChannelEvent.table).map(([key, value]) => [
-        value,
-        Number(key),
-      ])
-    );
-    const metaEventRevTable = Object.fromEntries(
-      Object.entries(MetaEvent.table).map(([key, value]) => [
-        value,
-        Number(key),
-      ])
-    );
+    const channelEventRevTable = reverseTable(ChannelEvent.table);
+    const metaEventRevTable = reverseTable(MetaEvent.table);
 
-    for (let i = 0; i < this.tracks.length; i++) {
-      let rawTrackEvents: number[] = [];
-      let rawEvents: number[] = [];
-
-      this.tracks[i].forEach(event => {
-        let raw: number[];
-
+    // tracksとplainTracksは、同じ添字でイベントが１対１に対応する必要がある
+    this.plainTracks = this.tracks.map(track =>
+      track.map(event => {
         if (event instanceof ChannelEvent) {
-          if (event.subType === 'NoteOn') {
-            raw = [
-              (event.parameter2 === 0 ? 0x80 : 0x90) | event.channel,
-              event.parameter1,
-              event.parameter2 ?? 0,
-            ];
-          } else {
-            raw = [
-              channelEventRevTable[event.subType] | event.channel,
-              event.parameter1,
-              event.parameter2 ?? 0,
-            ];
-          }
-        } else if (event instanceof MetaEvent) {
-          raw = [
+          const status =
+            event.subType === 'NoteOn' && event.parameter2 === 0
+              ? 0x80
+              : channelEventRevTable[event.subType];
+          return new Uint8Array([
+            status | event.channel,
+            event.parameter1,
+            event.parameter2,
+          ]);
+        }
+        if (event instanceof MetaEvent) {
+          // Metaイベントの内容は実際使われない。配列の数合わせのためのプレースホルダ
+          return new Uint8Array([
             0xff,
             metaEventRevTable[event.subType],
-            ...(event.data as number[]),
-          ];
-        } else if (event instanceof SystemExclusiveEvent) {
-          raw = [0xf0, 0x05, ...(event.data as number[])];
-        } else {
-          raw = [];
+            // データが無い場合（EndOfTrack）は長さ0を入れる
+            ...(event.data.length > 0 ? toBytes(event.data) : [0]),
+          ]);
         }
-
-        rawEvents = rawEvents.concat(Array.from(new Uint8Array(raw)));
-      });
-
-      rawTrackEvents = rawTrackEvents.concat(rawEvents);
-      // Store the flat byte array as a single-element array for compatibility
-      this.plainTracks[i] = [new Uint8Array(rawTrackEvents)];
-    }
+        return new Uint8Array([0xf0, 0x05, ...toBytes(event.data)]);
+      })
+    );
   }
 }

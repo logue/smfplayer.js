@@ -1,11 +1,11 @@
 import MldParser from './MldParser';
-import SmfParser from './SmfParser';
 import {
   MabiIcco,
   MakiMabiSequence,
   MapleStory2Mml,
   ThreeMacroLanguageEditor,
 } from './mml';
+import SmfParser from './SmfParser';
 
 const MmlParser = {
   MabiIcco,

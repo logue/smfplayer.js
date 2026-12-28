@@ -2,25 +2,45 @@ import * as zip from '@zip.js/zip.js';
 import { convert } from 'encoding-japanese';
 import { createWriteStream } from 'streamsaver';
 
-import { CONSTANTS, FILE_LOADERS } from './constants.js';
-import { UIManager } from './ui-manager.js';
+import type Player from '@/Sequencer';
+
+import { CONSTANTS, FILE_LOADERS } from './constants';
+import { getElement, getInput, getSelect } from './dom';
+import type { AppParams, AppState } from './state';
+import { UIManager } from './ui-manager';
 
 /**
  * File Manager
  */
 export class FileManager {
-  constructor(player, appState, params) {
+  private readonly player: Player;
+  private readonly appState: AppState;
+  private readonly params: AppParams;
+  private currentZip: zip.ZipReader<Blob> | null = null;
+
+  constructor(player: Player, appState: AppState, params: AppParams) {
     this.player = player;
     this.appState = appState;
     this.params = params;
-    this.currentZip = null;
+  }
+
+  /**
+   * Extract a file from the current ZIP archive
+   */
+  private async extract(filename: string): Promise<Uint8Array<ArrayBuffer>> {
+    const entries = (await this.currentZip?.getEntries()) ?? [];
+    const entry = entries.find(e => e.filename === filename);
+    if (!entry || entry.directory) {
+      throw new Error(`"${filename}" is not found in the archive.`);
+    }
+    return await entry.getData(new zip.Uint8ArrayWriter());
   }
 
   /**
    * Handle file selection from dropdown
    */
-  async handleSelect() {
-    const select = document.getElementById('files');
+  async handleSelect(): Promise<void> {
+    const select = getSelect('files');
     const filename = select.value;
 
     if (!filename) return;
@@ -29,11 +49,7 @@ export class FileManager {
     this.player.stop();
     this.player.init();
 
-    const entries = await this.currentZip.getEntries();
-
-    const entry = entries.find(e => e.filename === filename);
-    const writer = new zip.Uint8ArrayWriter();
-    const data = await entry.getData(writer);
+    const data = await this.extract(filename);
 
     this.handleInput(filename, data);
 
@@ -46,17 +62,17 @@ export class FileManager {
   /**
    * Handle file input (load and play)
    */
-  handleInput(filename, buffer) {
+  private handleInput(filename: string, buffer: Uint8Array): void {
     // Note: stop() and init() are called by the loader methods (e.g., loadMidiFile)
     // but we ensure all sounds are stopped here
     this.player.sendAllSoundOff();
 
     this.clearMetadata();
 
-    const ext = filename.split('.').pop().toLowerCase();
+    const ext = (filename.split('.').pop() ?? '').toLowerCase();
     const loaderMethod = FILE_LOADERS[ext];
 
-    if (loaderMethod && typeof this.player[loaderMethod] === 'function') {
+    if (loaderMethod) {
       try {
         this.player[loaderMethod](buffer);
       } catch (error) {
@@ -74,8 +90,7 @@ export class FileManager {
     }
 
     this.player.setMasterVolume(
-      document.getElementById('volume').value *
-        CONSTANTS.MASTER_VOLUME_MULTIPLIER
+      Number(getInput('volume').value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
     );
     this.player.play();
   }
@@ -83,7 +98,7 @@ export class FileManager {
   /**
    * Handle dropped file
    */
-  handleFile(file) {
+  handleFile(file: File): void {
     UIManager.updateInfo('Now Loading...');
 
     const progressOuter = document.createElement('div');
@@ -92,20 +107,21 @@ export class FileManager {
     progressBar.className = 'progress-bar progress-warning';
 
     progressOuter.appendChild(progressBar);
-    document.getElementById('info').appendChild(progressOuter);
+    getElement('info').appendChild(progressOuter);
 
     const reader = new FileReader();
     this.player.sendGmReset();
 
-    reader.onload = e => {
-      const input = new Uint8Array(e.target.result);
+    reader.onload = () => {
+      // readAsArrayBufferで読むため、結果は必ずArrayBufferになる
+      const input = new Uint8Array(reader.result as ArrayBuffer);
       this.handleInput(file.name, input);
       progressOuter.remove();
       UIManager.updateInfo(`Now Playing "${file.name}".`, true);
     };
 
     reader.onloadstart = () => {
-      const info = document.getElementById('info');
+      const info = getElement('info');
       info.classList.remove('alert-success');
       info.classList.add('alert-warning');
     };
@@ -124,10 +140,10 @@ export class FileManager {
   /**
    * Load ZIP archive
    */
-  async loadSample(zipfile) {
+  async loadSample(zipfile: string): Promise<void> {
     UIManager.formLock(true);
 
-    const select = document.getElementById('files');
+    const select = getSelect('files');
 
     try {
       const blob = await this.fetchWithCache(zipfile);
@@ -150,7 +166,7 @@ export class FileManager {
   /**
    * Fetch file with cache support
    */
-  async fetchWithCache(url) {
+  private async fetchWithCache(url: string): Promise<Blob> {
     const cache = await window.caches.open(CONSTANTS.CACHE_NAME);
     const cached = await cache.match(url);
 
@@ -168,14 +184,17 @@ export class FileManager {
       throw new Error('Network response was not ok.');
     }
 
-    cache.put(url, response.clone());
+    void cache.put(url, response.clone());
     return await response.blob();
   }
 
   /**
    * Load ZIP entries into select dropdown
    */
-  async loadZipEntries(blob, select) {
+  private async loadZipEntries(
+    blob: Blob,
+    select: HTMLSelectElement
+  ): Promise<void> {
     while (select.firstChild) {
       select.removeChild(select.firstChild);
     }
@@ -190,7 +209,7 @@ export class FileManager {
             from: 'SJIS',
             type: 'string',
           });
-          return decoded;
+          return decoded as string;
         }
         // その他のエンコーディングはzip.jsのデフォルト処理に任せる
         return undefined;
@@ -221,7 +240,7 @@ export class FileManager {
   /**
    * Randomize select dropdown selection
    */
-  randomizeSelection(select) {
+  private randomizeSelection(select: HTMLSelectElement): void {
     if (select.length === 0) return;
 
     const prev = select.selectedIndex;
@@ -235,15 +254,12 @@ export class FileManager {
   /**
    * Download current file
    */
-  async downloadCurrentFile() {
-    const select = document.getElementById('files');
-    const option = select.querySelectorAll('option')[select.selectedIndex];
-    const filename = option.value;
+  async downloadCurrentFile(): Promise<void> {
+    const select = getSelect('files');
+    const filename = select.value;
+    if (!filename) return;
 
-    const entries = await this.currentZip.getEntries();
-
-    const entry = entries.find(e => e.filename === filename);
-    const bytes = await entry.getData(new zip.Uint8ArrayWriter());
+    const bytes = await this.extract(filename);
 
     const fileStream = createWriteStream(filename, {
       size: bytes.byteLength,
@@ -257,8 +273,8 @@ export class FileManager {
   /**
    * Navigate to previous/next file
    */
-  navigateFile(direction) {
-    const select = document.getElementById('files');
+  navigateFile(direction: 'prev' | 'next'): void {
+    const select = getSelect('files');
     const current = select.selectedIndex;
 
     if (direction === 'prev') {
@@ -269,44 +285,43 @@ export class FileManager {
         current >= select.options.length - 1 ? 0 : current + 1;
     }
 
-    this.handleSelect();
+    void this.handleSelect();
   }
 
   /**
    * Clear metadata fields
    */
-  clearMetadata() {
-    document.getElementById('music_title').value = '';
-    document.getElementById('copyright').value = '';
-    document.getElementById('text_event').value = '';
+  private clearMetadata(): void {
+    getInput('music_title').value = '';
+    getInput('copyright').value = '';
+    getInput('text_event').value = '';
     document.title = 'SMF Player';
   }
 
   /**
    * Update document metadata
    */
-  updateDocumentMetadata(filename) {
-    document.getElementById('music_title').value =
-      this.player.getSequenceName(1);
-    document.getElementById('copyright').value = this.player.getCopyright();
+  private updateDocumentMetadata(filename: string): void {
+    getInput('music_title').value = this.player.getSequenceName();
+    getInput('copyright').value = this.player.getCopyright();
 
-    const zipsValue = document.getElementById('zips').value;
+    const zipsValue = getSelect('zips').value;
     document.title = `${filename} - ${zipsValue} / Standard MIDI Player for Web`;
   }
 
   /**
    * Update URL hash
    */
-  updateUrlHash(filename) {
-    const zipsValue = document.getElementById('zips').value;
+  private updateUrlHash(filename: string): void {
+    const zipsValue = getSelect('zips').value;
     const hash = `#zip=${encodeURIComponent(zipsValue)}&file=${encodeURIComponent(filename)}`;
 
     if (window.history?.pushState) {
-      window.history.pushState(document.title, null, hash);
+      window.history.pushState(null, '', hash);
     } else {
       document
         .querySelector('link[rel="canonical"]')
-        .setAttribute('href', `${location.href}/${hash}`);
+        ?.setAttribute('href', `${location.href}/${hash}`);
     }
 
     if (this.params.zip && this.params.file) {

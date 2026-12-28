@@ -1,3 +1,9 @@
+/** URLハッシュで指定されたパラメータ */
+export interface AppParams {
+  zip?: string;
+  file?: string;
+}
+
 /**
  * Application State Manager
  */

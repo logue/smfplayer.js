@@ -1,17 +1,16 @@
 import { fileURLToPath, URL } from 'node:url';
 
-import { defineConfig } from 'vite';
-
 import banner from 'vite-plugin-banner';
 import { checker } from 'vite-plugin-checker';
+import { defineConfig, type UserConfig } from 'vite-plus';
 
 import pkg from './package.json';
 
 // Export vite config
-export default defineConfig(async ({ mode }) => {
+export default defineConfig(({ mode }) => {
   const buildDate = new Date().toISOString();
 
-  const config = {
+  const config: UserConfig = {
     // https://vitejs.dev/config/shared-options.html#base
     base: './',
     publicDir: mode === 'docs' ? 'public' : false,
@@ -30,7 +29,6 @@ export default defineConfig(async ({ mode }) => {
       }),
       // vite-plugin-banner
       // https://github.com/chengpeiquan/vite-plugin-banner
-      // @ts-ignore
       banner(`/**
  * ${pkg.name}
  *
@@ -66,7 +64,75 @@ export default defineConfig(async ({ mode }) => {
             },
       sourcemap: true,
     },
+    // 型定義ファイルの出力（JavaScript本体はvp buildで出力する）
+    pack: {
+      entry: { smfplayer: './src/index.ts' },
+      outDir: 'dist',
+      platform: 'browser',
+      dts: { dtsOnly: true },
+      // vp buildの出力を消さない
+      clean: false,
+    },
+    // Oxlint
+    lint: {
+      ignorePatterns: ['dist/**', 'docs/**', 'public/**'],
+      plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import'],
+      categories: { correctness: 'error' },
+      options: { typeAware: true, typeCheck: true },
+      env: { browser: true, builtin: true },
+      rules: {
+        'no-fallthrough': 'error',
+        'no-case-declarations': 'error',
+        'no-empty': 'error',
+        'no-prototype-builtins': 'error',
+        'typescript/ban-ts-comment': 'error',
+        'typescript/no-empty-object-type': 'error',
+        'typescript/no-explicit-any': 'warn',
+      },
+    },
+    // Oxfmt
+    fmt: {
+      ignorePatterns: ['dist/**', 'docs/**', 'pnpm-lock.yaml'],
+      printWidth: 80,
+      tabWidth: 2,
+      useTabs: false,
+      semi: true,
+      singleQuote: true,
+      trailingComma: 'es5',
+      bracketSpacing: true,
+      bracketSameLine: false,
+      arrowParens: 'avoid',
+      htmlWhitespaceSensitivity: 'ignore',
+      endOfLine: 'lf',
+      sortPackageJson: false,
+      sortImports: {
+        internalPattern: ['@/'],
+        groups: [
+          'builtin',
+          'external',
+          'internal',
+          'parent',
+          'sibling',
+          'index',
+          'unknown',
+        ],
+      },
+    },
+    staged: {
+      '*': 'vp check --fix',
+    },
   };
 
-  return config;
+  return {
+    fmt: {},
+    lint: {
+      rules: {
+        'vite-plus/prefer-vite-plus-imports': 'error',
+        'vite-plus/vitest-matcher-types': 'error',
+      },
+      jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+      options: { typeAware: true, typeCheck: true },
+    },
+    ...config,
+  };
 });

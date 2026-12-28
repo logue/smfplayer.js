@@ -13,10 +13,11 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "skipLibCheck": true,
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["env.d.ts", "src/**/*.ts"],
+  "include": ["env.d.ts", "vite.config.ts", "src/**/*.ts", "src-docs/**/*.ts"],
   "exclude": ["node_modules", "dist", "docs"]
 }
