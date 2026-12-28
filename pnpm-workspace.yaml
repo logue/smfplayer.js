@@ -7,11 +7,30 @@ overrides:
   micromatch@4.0.8>picomatch: 2.3.2
   tinyglobby@0.2.15>picomatch: 4.0.4
   fdir@6.5.0>picomatch: 4.0.4
+  vite@*: 'catalog:'
 minimumReleaseAgeExclude:
   - ajv@8.18.0
   - flatted@3.4.2
   - brace-expansion@1.1.13
   - picomatch@4.0.4
   - fast-uri@3.1.2
+  - vite@8.1.0 || 8.1.1 || 8.1.2 || 8.1.3
+  - prettier@3.9.1 || 3.9.4
+  - '@typescript-eslint/eslint-plugin@8.62.1'
+  - '@typescript-eslint/parser@8.62.1'
+  - '@typescript-eslint/project-service@8.62.1'
+  - '@typescript-eslint/scope-manager@8.62.1'
+  - '@typescript-eslint/tsconfig-utils@8.62.1'
+  - '@typescript-eslint/type-utils@8.62.1'
+  - '@typescript-eslint/types@8.62.1'
+  - '@typescript-eslint/typescript-estree@8.62.1'
+  - '@typescript-eslint/utils@8.62.1'
+  - '@typescript-eslint/visitor-keys@8.62.1'
+  - '@types/node@26.1.0'
+  - globals@17.9.0
+  - '@zip.js/zip.js@2.8.52'
 onlyBuiltDependencies:
   - esbuild
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0

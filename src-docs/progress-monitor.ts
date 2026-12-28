@@ -1,0 +1,99 @@
+import type Player from '@/Sequencer';
+
+import { CONSTANTS } from './constants';
+import { getElement, getInput } from './dom';
+import type { AppState } from './state';
+
+/**
+ * Progress Monitor
+ */
+export class ProgressMonitor {
+  private readonly player: Player;
+  private readonly appState: AppState;
+
+  constructor(player: Player, appState: AppState) {
+    this.player = player;
+    this.appState = appState;
+  }
+
+  start(): void {
+    setInterval(() => this.update(), CONSTANTS.UPDATE_INTERVAL);
+  }
+
+  private update(): void {
+    if (!this.appState.isReady) return;
+
+    this.updatePlayButton();
+    this.updateProgressBar();
+    this.updateTimeDisplay();
+    this.updateTempo();
+    this.updateLyrics();
+    this.updateTextEvent();
+  }
+
+  private updatePlayButton(): void {
+    const playButton = getElement('play');
+
+    if (this.player.pause) {
+      playButton.innerHTML = '<em class="bi bi-play"></em>';
+      playButton.classList.remove('btn-success');
+      playButton.classList.add('btn-primary');
+    } else {
+      playButton.innerHTML = '<em class="bi bi-pause"></em>';
+      playButton.classList.remove('btn-primary');
+      playButton.classList.add('btn-success');
+    }
+  }
+
+  private updateProgressBar(): void {
+    const progressBar =
+      getElement('music-progress').querySelector<HTMLElement>('.progress-bar');
+    if (!progressBar) return;
+
+    const percentage = Math.min(
+      100,
+      Math.round((this.player.getPosition() / this.player.getLength()) * 100)
+    );
+
+    progressBar.style.width = percentage + '%';
+    progressBar.innerText = percentage + '%';
+  }
+
+  private updateTimeDisplay(): void {
+    getElement('time-now').innerText = this.player.getTime();
+    getElement('time-total').innerText = this.player.getTotalTime();
+  }
+
+  private updateTempo(): void {
+    getElement('current-tempo').innerText = String(this.player.getTempo());
+  }
+
+  private updateLyrics(): void {
+    const lyrics = this.player.getLyrics();
+    if (!lyrics || lyrics.length === 0) return;
+
+    if (this.appState.parentLyrics !== lyrics) {
+      this.appState.lyric = '';
+
+      const formattedLyrics = lyrics
+        .replaceAll('/', '<br />')
+        .replaceAll('>', '    ')
+        .replaceAll('&m', '👨‍🎤')
+        .replaceAll('&f', '👩‍🎤')
+        .replaceAll('&c', '👫');
+
+      this.appState.lyric += formattedLyrics;
+      getElement('lyrics').innerText = this.appState.lyric;
+    }
+
+    this.appState.parentLyrics = lyrics;
+  }
+
+  private updateTextEvent(): void {
+    const textEvent = this.player.getTextEvent();
+    if (this.appState.parentTextEvent !== textEvent) {
+      getInput('text_event').value = textEvent;
+      this.appState.parentTextEvent = textEvent;
+    }
+  }
+}
