@@ -2,10 +2,9 @@ import { convert } from 'encoding-japanese';
 
 import AbstractParser from './AbstractParser';
 
-import type { RiffOptions } from '@/interfaces/RiffOptions';
-
 import { ChannelEvent, SystemExclusiveEvent, MetaEvent, MidiEvent } from '@/MidiEvent';
 import { Riff } from '@/Riff';
+import type { RiffOptions } from '@/interfaces/RiffOptions';
 import SmfFormat, { type SmfFormatType } from '@/types/SmfFormat';
 
 /**

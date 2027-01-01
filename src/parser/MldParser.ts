@@ -1,8 +1,7 @@
 import AbstractParser from './AbstractParser';
 
-import type ParserOptions from '@/interfaces/ParserOptions';
-
 import { MidiEvent } from '@/MidiEvent';
+import type ParserOptions from '@/interfaces/ParserOptions';
 
 /**
  * @classdesc Mld Parser Class

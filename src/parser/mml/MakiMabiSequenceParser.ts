@@ -1,10 +1,9 @@
 import { convert } from 'encoding-japanese';
 import { parse } from 'ini';
 
-import type ParserOptions from '@/interfaces/ParserOptions';
-
 import { MetaEvent, ChannelEvent, SystemExclusiveEvent, MidiEvent } from '@/MidiEvent';
 import PSGConverter from '@/PSGConverter';
+import type ParserOptions from '@/interfaces/ParserOptions';
 import AbstractParser from '@/parser/AbstractParser';
 
 /**

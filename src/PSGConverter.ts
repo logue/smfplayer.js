@@ -1,6 +1,5 @@
-import type PSGConverterOptions from '@/interfaces/PSGConverterOptions';
-
 import { ChannelEvent, MetaEvent, MidiEvent } from '@/MidiEvent';
+import type PSGConverterOptions from '@/interfaces/PSGConverterOptions';
 import OctaveMode, { type OctaveModeType } from '@/types/OctaveMode';
 
 /**
