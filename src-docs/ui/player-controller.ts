@@ -21,17 +21,18 @@ export class PlayerController {
     // Tempo control
     const tempo = getInput('tempo');
     tempo.addEventListener('change', () => {
-      const value = tempo.value;
-      this.player.setTempoRate(Number(value));
-      getElement('tempo_value').textContent = value;
+      this.player.setTempoRate(Number(tempo.value));
+    });
+    getElement('tempo_reset').addEventListener('click', () => {
+      tempo.value = tempo.defaultValue;
+      // プレーヤーと、スライダーの表示の両方に反映する
+      tempo.dispatchEvent(new Event('change', { bubbles: true }));
     });
 
     // Volume control
     const volume = getInput('volume');
     volume.addEventListener('change', () => {
-      const value = volume.value;
-      this.player.setMasterVolume(Number(value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER);
-      getElement('volume_value').textContent = value;
+      this.player.setMasterVolume(Number(volume.value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER);
     });
 
     // Loop switches

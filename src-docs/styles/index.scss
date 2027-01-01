@@ -5,6 +5,17 @@ svg.bi {
   fill: currentcolor;
 }
 
+// BootstrapのJSは接頭辞付きの変数に書き込むが、SCSSから直接ビルドすると接頭辞が付かない。
+// つまみの位置を、塗りと吹き出しの位置に反映する
+.form-range {
+  --range-fill: var(--bs-range-fill);
+}
+
+// スライダーの上に出る値の吹き出しが、ラベルに重ならないようにする
+.range-row {
+  margin-top: 2rem;
+}
+
 .percentage {
   font-family: 'DSEG14-Modern', Monospace;
 }

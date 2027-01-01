@@ -314,22 +314,21 @@
                     -->
                     <div>
                       <!-- Master Volume -->
-                      <label class="form-label" for="volume">
-                        Master Volume:
-                        <span id="volume_value" class="badge theme-secondary"> 0.5 </span>
-                      </label>
-                      <div class="d-flex">
-                        <div><i class="bi bi-volume-off"></i></div>
-                        <input
-                          id="volume"
-                          class="form-range mx-1"
-                          type="range"
-                          value="0.5"
-                          min="0"
-                          max="1"
-                          step="0.01"
-                        />
-                        <div><i class="bi bi-volume-up"></i></div>
+                      <label class="form-label" for="volume">Master Volume</label>
+                      <div class="range-row d-flex">
+                        <span><i class="bi bi-volume-off"></i></span>
+                        <div class="form-range mx-1" data-bs-bubble>
+                          <input
+                            id="volume"
+                            class="form-range-input"
+                            type="range"
+                            value="0.5"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                          />
+                        </div>
+                        <span><i class="bi bi-volume-up"></i></span>
                       </div>
                     </div>
                   </div>
@@ -562,21 +561,29 @@
                   <!-- Tempo and volume -->
                   <div class="col-12 md:col-7">
                     <div>
-                      <label class="form-label" for="tempo">
-                        Tempo: x
-                        <span id="tempo_value" class="badge theme-secondary"> 1.0 </span>
-                      </label>
-                      <div class="d-flex">
-                        <div><i class="bi bi-clock"></i></div>
-                        <input
-                          id="tempo"
-                          class="form-range ms-1"
-                          type="range"
-                          value="1.0"
-                          min="0.1"
-                          max="10.0"
-                          step="0.1"
-                        />
+                      <label class="form-label" for="tempo">Tempo (x)</label>
+                      <div class="range-row d-flex align-items-center">
+                        <span><i class="bi bi-clock"></i></span>
+                        <div class="form-range ms-1" data-bs-bubble>
+                          <input
+                            id="tempo"
+                            class="form-range-input"
+                            type="range"
+                            value="1.0"
+                            min="0.1"
+                            max="10.0"
+                            step="0.1"
+                          />
+                        </div>
+                        <button
+                          id="tempo_reset"
+                          class="btn-outline btn-sm theme-secondary ms-2"
+                          title="Reset Tempo"
+                          type="button"
+                          aria-label="Reset Tempo"
+                        >
+                          <i class="bi bi-arrow-counterclockwise"></i>
+                        </button>
                       </div>
                       <hr />
                       <button id="reset" class="btn-outline btn-sm theme-secondary" type="button">
@@ -665,7 +672,7 @@
         &copy; 2013 imaya / GREE Inc. / &copy; 2013-2027 by
         <a href="https://logue.dev/">Logue</a>
         . Licensed under the
-        <a href="http://opensource.org/licenses/mit-license.php">MIT License</a>
+        <a href="https://opensource.org/license/mit">MIT License</a>
         .
       </address>
     </footer>

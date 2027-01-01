@@ -79,6 +79,27 @@ describe('playback on the demo page', () => {
     expect(info()).toBe('Now playing "a.mid".');
   });
 
+  test('applies the sliders to the player', () => {
+    for (const [id, value] of [
+      ['tempo', '2'],
+      ['volume', '1']
+    ]) {
+      getInput(id).value = value;
+      getInput(id).dispatchEvent(new Event('change'));
+    }
+    expect(player.tempoRate).toBe(2);
+    expect(player.masterVolume).toBe(16_383);
+  });
+
+  test('resets the tempo', () => {
+    const tempo = getInput('tempo');
+    tempo.value = '2';
+    tempo.dispatchEvent(new Event('change'));
+    getElement('tempo_reset').click();
+    expect(Number(tempo.value)).toBe(1);
+    expect(player.tempoRate).toBe(1);
+  });
+
   test('pauses and resumes the same song', async () => {
     synth.send('link,ready');
     getElement('play').click();
