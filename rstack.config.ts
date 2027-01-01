@@ -132,6 +132,14 @@ define.app({
     // Relative to each referencing file, so that fonts in CSS also resolve on a sub path.
     assetPrefix: 'auto',
     distPath: { root: './docs' },
+    // Bootstrap 6 relies on light-dark(). Its down-leveled form ignores a nested data-bs-theme.
+    overrideBrowserslist: [
+      'chrome >= 123',
+      'edge >= 123',
+      'firefox >= 120',
+      'safari >= 17.5',
+      'ios_saf >= 17.5'
+    ],
     filename: {
       js: 'assets/[name]-[contenthash:8].js',
       css: 'assets/[name]-[contenthash:8].css'

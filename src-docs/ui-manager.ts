@@ -19,8 +19,8 @@ export const UIManager = {
   updateInfo(message: string, success = false): void {
     const info = getElement('info');
     info.textContent = message;
-    info.classList.toggle('alert-success', success);
-    info.classList.toggle('alert-warning', !success);
+    info.classList.toggle('theme-success', success);
+    info.classList.toggle('theme-warning', !success);
   },
 
   initializeTooltips(): void {

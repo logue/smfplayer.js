@@ -48,8 +48,8 @@ export class MessageHandler {
     this.player.stop();
 
     playButton.innerHTML = '<em class="bi bi-play-fill"></em>';
-    playButton.classList.add('btn-primary');
-    playButton.classList.remove('btn-success');
+    playButton.classList.add('theme-primary');
+    playButton.classList.remove('theme-success');
 
     if (getInput('random').checked) {
       this.randomPlay();

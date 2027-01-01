@@ -1,5 +1,10 @@
 @use '../node_modules/bootstrap/scss/bootstrap' as *;
 
+// SVGアイコンを文字色に合わせる
+svg.bi {
+  fill: currentcolor;
+}
+
 .percentage {
   font-family: 'DSEG14-Modern', Monospace;
 }
@@ -16,7 +21,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  color: var(--bs-secondary-color) !important;
+  color: var(--fg-body) !important;
 }
 
 .Clock-Time-Background {
@@ -24,7 +29,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  color: var(--bs-secondary-bg) !important;
+  color: var(--bg-2) !important;
 }
 
 iframe {

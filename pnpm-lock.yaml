@@ -200,10 +200,6 @@ snapshots:
 				},
 			},
 			"devDependencies": {
-				"@popperjs/core": {
-					"specifier": "^2.11.8",
-					"version": "2.11.8",
-				},
 				"@rsbuild/plugin-sass": {
 					"specifier": "^2.1.1",
 					"version": "2.1.1",
@@ -219,10 +215,6 @@ snapshots:
 				"@tsconfig/node-lts": {
 					"specifier": "^26.0.1",
 					"version": "26.0.1",
-				},
-				"@types/bootstrap": {
-					"specifier": "^5.2.11",
-					"version": "5.2.11",
 				},
 				"@types/ini": {
 					"specifier": "^4.1.1",
@@ -944,10 +936,6 @@ snapshots:
 
 		"@polka/url@1.0.0-next.29": {
 			"integrity": "sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==",
-		},
-
-		"@popperjs/core@2.11.8": {
-			"integrity": "sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==",
 		},
 
 		"@quansync/fs@1.1.0": {
@@ -1757,13 +1745,6 @@ snapshots:
 		"@tybys/wasm-util@0.11.3": {
 			"integrity": "sha512-XH2aTATkLWMdOSvCl33Ntplqo75WQThGtsY1Qo7Fw7tMVh4HimC06fVYlZnErRZbBUNvmK5caxo3CZJxyHTsiQ==",
 			"optional": true,
-		},
-
-		"@types/bootstrap@5.2.11": {
-			"integrity": "sha512-69ykbLiNzQxi6Q/y/aYJLrlzI5QkLQjhIYW2U+cxujBxAmaBtmXKtxnFes59Ttfpt936as6xJU0dYnmVpcwIwg==",
-			"dependencies": {
-				"@popperjs/core": "2.11.8",
-			},
 		},
 
 		"@types/chai@5.2.3": {

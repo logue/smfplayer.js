@@ -38,12 +38,12 @@ export class ProgressMonitor {
 
     if (this.player.pause) {
       playButton.innerHTML = '<em class="bi bi-play"></em>';
-      playButton.classList.remove('btn-success');
-      playButton.classList.add('btn-primary');
+      playButton.classList.remove('theme-success');
+      playButton.classList.add('theme-primary');
     } else {
       playButton.innerHTML = '<em class="bi bi-pause"></em>';
-      playButton.classList.remove('btn-primary');
-      playButton.classList.add('btn-success');
+      playButton.classList.remove('theme-primary');
+      playButton.classList.add('theme-success');
     }
   }
 

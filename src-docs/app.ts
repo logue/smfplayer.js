@@ -86,8 +86,10 @@ export class App {
 
   private randomizeArchive(): void {
     const select = getSelect('zips');
-    if (select.length > 0) {
-      select.selectedIndex = Math.floor(select.length * Math.random());
+    // 区切り線（disabled）は選ばない
+    const options = [...select.options].filter(option => !option.disabled);
+    if (options.length > 0) {
+      select.selectedIndex = options[Math.floor(options.length * Math.random())].index;
     }
   }
 }

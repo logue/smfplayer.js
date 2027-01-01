@@ -49,11 +49,6 @@
   <body class="d-flex flex-column h-100">
     <!-- icons -->
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
-      <symbol id="check2" viewBox="0 0 16 16">
-        <path
-          d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"
-        />
-      </symbol>
       <symbol id="circle-half" viewBox="0 0 16 16">
         <path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z" />
       </symbol>
@@ -73,156 +68,127 @@
     </svg>
 
     <!-- Theme Switcher-->
-    <div
-      class="dropdown position-fixed bottom-0 end-0 mb-3 me-3 bd-mode-toggle"
-      style="z-index: 1500"
-    >
+    <div class="position-fixed bottom-0 end-0 mb-5 me-5 bd-mode-toggle" style="z-index: 1500">
       <button
         id="bd-theme"
-        class="btn btn-primary py-2 dropdown-toggle d-flex align-items-center"
+        class="btn-solid theme-primary"
         type="button"
         aria-label="Toggle theme (auto)"
         aria-expanded="false"
-        data-bs-toggle="dropdown"
+        data-bs-placement="top-end"
+        data-bs-toggle="menu"
       >
-        <svg class="bi my-1 theme-icon-active" width="1em" height="1em">
+        <svg class="bi theme-icon-active" width="1em" height="1em">
           <use href="#circle-half"></use>
         </svg>
         <span id="bd-theme-text" class="visually-hidden">Toggle theme</span>
       </button>
-      <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bd-theme-text">
-        <li>
-          <button
-            class="dropdown-item d-flex align-items-center"
-            type="button"
-            aria-pressed="false"
-            data-bs-theme-value="light"
-          >
-            <svg class="bi me-2 opacity-50 theme-icon" width="1em" height="1em">
-              <use href="#sun-fill"></use>
-            </svg>
-            Light
-            <svg class="bi ms-auto d-none" width="1em" height="1em">
-              <use href="#check2"></use>
-            </svg>
-          </button>
-        </li>
-        <li>
-          <button
-            class="dropdown-item d-flex align-items-center"
-            type="button"
-            aria-pressed="false"
-            data-bs-theme-value="dark"
-          >
-            <svg class="bi me-2 opacity-50 theme-icon" width="1em" height="1em">
-              <use href="#moon-stars-fill"></use>
-            </svg>
-            Dark
-            <svg class="bi ms-auto d-none" width="1em" height="1em">
-              <use href="#check2"></use>
-            </svg>
-          </button>
-        </li>
-        <li>
-          <button
-            class="dropdown-item d-flex align-items-center active"
-            type="button"
-            aria-pressed="true"
-            data-bs-theme-value="auto"
-          >
-            <svg class="bi me-2 opacity-50 theme-icon" width="1em" height="1em">
-              <use href="#circle-half"></use>
-            </svg>
-            Auto
-            <svg class="bi ms-auto d-none" width="1em" height="1em">
-              <use href="#check2"></use>
-            </svg>
-          </button>
-        </li>
-      </ul>
+      <div class="menu" aria-labelledby="bd-theme-text">
+        <button class="menu-item" type="button" aria-pressed="false" data-bs-theme-value="light">
+          <svg class="bi theme-icon" width="1em" height="1em"><use href="#sun-fill"></use></svg>
+          Light
+        </button>
+        <button class="menu-item" type="button" aria-pressed="false" data-bs-theme-value="dark">
+          <svg class="bi theme-icon" width="1em" height="1em">
+            <use href="#moon-stars-fill"></use>
+          </svg>
+          Dark
+        </button>
+        <button
+          class="menu-item active"
+          type="button"
+          aria-pressed="true"
+          data-bs-theme-value="auto"
+        >
+          <svg class="bi theme-icon" width="1em" height="1em"><use href="#circle-half"></use></svg>
+          Auto
+        </button>
+      </div>
     </div>
 
-    <header>
-      <!-- Fixed navbar -->
-      <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
-        <div class="container-fluid d-flex justify-content-between">
-          <a class="navbar-brand" href="https://logue.dev/smfplayer.js/"> smfplayer.js </a>
+    <header class="sticky-top">
+      <!-- Sticky navbar -->
+      <nav class="navbar md:navbar-expand" aria-label="Main" data-bs-theme="dark">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="https://logue.dev/smfplayer.js/">smfplayer.js</a>
           <button
-            class="navbar-toggler"
+            class="navbar-toggler btn-icon"
             type="button"
             aria-label="Toggle navigation"
-            aria-controls="navbarCollapse"
-            aria-expanded="false"
-            data-bs-target="#navbarCollapse"
-            data-bs-toggle="collapse"
+            aria-controls="navbarDrawer"
+            data-bs-target="#navbarDrawer"
+            data-bs-toggle="drawer"
           >
             <span class="navbar-toggler-icon"></span>
           </button>
-          <div id="navbarCollapse" class="collapse navbar-collapse flex-grow-0">
-            <ul class="navbar-nav">
-              <li class="nav-item">
-                <a class="nav-link active" href="./">Home</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="debug.html">sf2.js debug test</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="https://github.com/logue/smfplayer.js/">
-                  <i class="bi bi-github"></i>
-                </a>
-              </li>
-            </ul>
-            <ul class="navbar-nav">
-              <li class="nav-item dropdown">
-                <a
-                  id="navbarDarkDropdownMenuLink"
-                  class="nav-link dropdown-toggle"
-                  href="#"
-                  role="button"
-                  aria-expanded="false"
-                  data-bs-toggle="dropdown"
-                >
-                  See Also
-                </a>
-                <ul
-                  class="dropdown-menu dropdown-menu-end"
-                  aria-labelledby="navbarDarkDropdownMenuLink"
-                >
-                  <li>
-                    <a class="dropdown-item" href="https://github.com/logue/smfplayer.js/">
-                      smfplayer.js
-                    </a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item" href="https://github.com/logue/sf2synth.js/">
-                      sf2synth.js
-                    </a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item" href="https://github.com/logue/Reverb.js/">
-                      Reverb.js
-                    </a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item" href="https://github.com/logue/MabiMmlEmu/">
-                      MabiMmlEmu
-                    </a>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-          </div>
+          <dialog
+            id="navbarDrawer"
+            class="md:drawer drawer-end"
+            aria-labelledby="navbarDrawerLabel"
+          >
+            <div class="drawer-header">
+              <h2 id="navbarDrawerLabel" class="drawer-title h5">smfplayer.js</h2>
+              <button
+                class="btn-close"
+                type="button"
+                aria-label="Close"
+                data-bs-dismiss="drawer"
+              ></button>
+            </div>
+            <div class="drawer-body">
+              <ul class="nav navbar-nav md:ms-auto">
+                <li class="nav-item">
+                  <a class="nav-link active" aria-current="page" href="./">Home</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="debug.html">sf2.js debug test</a>
+                </li>
+                <li class="nav-item">
+                  <a
+                    class="nav-link"
+                    href="https://github.com/logue/smfplayer.js/"
+                    aria-label="GitHub"
+                  >
+                    <i class="bi bi-github"></i>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <button
+                    id="seeAlsoMenu"
+                    class="nav-link"
+                    type="button"
+                    aria-expanded="false"
+                    data-bs-placement="bottom-end"
+                    data-bs-toggle="menu"
+                  >
+                    See Also
+                    <i class="bi bi-chevron-down"></i>
+                  </button>
+                  <div class="menu" aria-labelledby="seeAlsoMenu">
+                    <a class="menu-item" href="https://github.com/logue/smfplayer.js/"
+                      >smfplayer.js</a
+                    >
+                    <a class="menu-item" href="https://github.com/logue/sf2synth.js/"
+                      >sf2synth.js</a
+                    >
+                    <a class="menu-item" href="https://github.com/logue/Reverb.js/">Reverb.js</a>
+                    <a class="menu-item" href="https://github.com/logue/MabiMmlEmu/">MabiMmlEmu</a>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </dialog>
         </div>
       </nav>
     </header>
 
-    <main class="flex-shrink-0 my-3">
+    <main class="flex-shrink-0 my-5">
       <div class="container">
-        <div id="info" class="alert alert-warning alert-dismissible fade show" role="alert">
+        <div id="info" class="alert theme-warning mb-5" role="alert">
           <p class="mb-0">Initializing...</p>
           <div
             id="progress"
-            class="progress hide"
+            class="progress d-none"
             role="progressbar"
             aria-valuenow="0"
             aria-valuemin="0"
@@ -233,10 +199,10 @@
         </div>
 
         <!-- player panel-->
-        <section id="player" class="card mb-3">
+        <section id="player" class="card mb-5">
           <div class="card-header">
-            <h2 class="card-title h5">MIDI Player</h2>
-            <h3 class="card-subtitle text-muted h6">
+            <h2 class="h5">MIDI Player</h2>
+            <h3 class="card-subtitle fg-2 h6">
               Drag and drop *.mid, *.mld, *.ms2mml, *.mms, *.mml, *.mmi file here, to play local
               midi file.
             </h3>
@@ -278,17 +244,17 @@
             <div id="plyaer-tab-contents" class="tab-content">
               <div
                 id="player-tab-content"
-                class="tab-pane fade show active"
+                class="tab-pane active"
                 role="tabpanel"
-                aria-labelledby="player-tab"
+                aria-labelledby="tab-player"
               >
                 <!-- Player control -->
-                <div class="d-sm-flex align-items-center mb-2">
+                <div class="sm:d-flex align-items-center mb-3">
                   <div>
                     <!-- previous music button -->
                     <button
                       id="prev"
-                      class="btn btn-info btn-lg control-btn"
+                      class="btn-solid theme-info btn-lg control-btn"
                       title="Previous Music"
                       type="button"
                       disabled="disabled"
@@ -298,7 +264,7 @@
                     <!-- Play/Stop button -->
                     <button
                       id="play"
-                      class="btn btn-primary btn-lg control-btn"
+                      class="btn-solid theme-primary btn-lg control-btn"
                       title="Play / Pause"
                       type="button"
                       disabled="disabled"
@@ -308,7 +274,7 @@
                     <!-- Stop button -->
                     <button
                       id="stop"
-                      class="btn btn-danger btn-lg control-btn"
+                      class="btn-solid theme-danger btn-lg control-btn"
                       title="Stop"
                       type="button"
                       disabled="disabled"
@@ -318,7 +284,7 @@
                     <!-- Next button -->
                     <button
                       id="next"
-                      class="btn btn-info btn-lg control-btn"
+                      class="btn-solid theme-info btn-lg control-btn"
                       title="Next Music"
                       type="button"
                       disabled="disabled"
@@ -328,7 +294,7 @@
                     <!-- Panic button -->
                     <button
                       id="panic"
-                      class="btn btn-warning btn-lg control-btn"
+                      class="btn-solid theme-warning btn-lg control-btn"
                       title="Panic"
                       type="button"
                       disabled="disabled"
@@ -338,7 +304,7 @@
                     <!--
                     <button
                       type="button"
-                      class="btn btn-secondary btn-lg control-btn"
+                      class="btn-solid theme-secondary btn-lg control-btn"
                       id="copy"
                       disabled="disabled"
                       title="Copy midi URL to clipboard"
@@ -350,7 +316,7 @@
                       <!-- Master Volume -->
                       <label class="form-label" for="volume">
                         Master Volume:
-                        <span id="volume_value" class="badge text-bg-secondary"> 0.5 </span>
+                        <span id="volume_value" class="badge theme-secondary"> 0.5 </span>
                       </label>
                       <div class="d-flex">
                         <div><i class="bi bi-volume-off"></i></div>
@@ -368,7 +334,7 @@
                     </div>
                   </div>
                   <!-- time -->
-                  <div class="flex-grow-1 mx-3">
+                  <div class="flex-grow-1 mx-5">
                     <div class="Clock-Wrapper">
                       <span class="Clock-Time-Background h4" aria-hidden>
                         <i class="bi bi-clock"></i>
@@ -403,18 +369,18 @@
                 </div>
                 <!-- Midi selector -->
                 <div class="row">
-                  <div class="col-md-7 col-xs-12 mb-2">
+                  <div class="col-12 md:col-7 mb-3">
                     <label class="form-label" for="files">Sequence file:</label>
                     <div class="input-group">
                       <span class="input-group-text">
                         <i class="bi bi-music-note-list"></i>
                       </span>
-                      <select id="files" class="form-select">
+                      <select id="files" class="form-control">
                         <!-- The MIDI files in zip files will be extracted here.-->
                       </select>
                       <button
                         id="download"
-                        class="btn btn-secondary"
+                        class="btn-solid theme-secondary"
                         title="Download"
                         type="button"
                       >
@@ -422,13 +388,13 @@
                       </button>
                     </div>
                   </div>
-                  <div class="col-md-5 col-xs-12 mb-2">
+                  <div class="col-12 md:col-5 mb-3">
                     <label class="form-label" for="zips"> Zip archive file: </label>
                     <div class="input-group">
                       <span class="input-group-text" aria-hidden>
                         <i class="bi bi-file-earmark-zip"></i>
                       </span>
-                      <select id="zips" class="form-select">
+                      <select id="zips" class="form-control">
                         <!-- Change here to own midi archived zip -->
                         <option value="files/YAMAHA mididata library.zip">
                           YAMAHA mididata library.zip
@@ -509,7 +475,7 @@
                 </div>
                 <!-- Meta info -->
                 <div class="row">
-                  <div class="col-md-7 col-xs-12 mb-2">
+                  <div class="col-12 md:col-7 mb-3">
                     <label class="form-label" for="music_title">Title</label>
                     <div class="input-group">
                       <span class="input-group-text">
@@ -523,7 +489,7 @@
                       />
                     </div>
                   </div>
-                  <div class="col-md-5 col-xs-12 mb-2">
+                  <div class="col-12 md:col-5 mb-3">
                     <label class="form-label" for="copyright">Copyright</label>
                     <div class="input-group">
                       <span class="input-group-text">
@@ -532,7 +498,7 @@
                       <input id="copyright" class="form-control" type="text" readonly="readonly" />
                     </div>
                   </div>
-                  <div class="col-12 mb-2">
+                  <div class="col-12 mb-3">
                     <label class="form-label" for="text_event">Text</label>
                     <div class="input-group">
                       <span class="input-group-text">
@@ -544,7 +510,7 @@
                   <div class="col-12">
                     <div class="form-label">Lyrics (karaoke)</div>
                     <div class="d-flex justify-content-center">
-                      <pre id="lyrics" class="tertiary-bg rounded"></pre>
+                      <pre id="lyrics" class="bg-1 rounded"></pre>
                     </div>
                   </div>
                 </div>
@@ -552,55 +518,59 @@
 
               <div
                 id="option-tab-content"
-                class="tab-pane fade"
+                class="tab-pane"
                 role="tabpanel"
-                aria-labelledby="option-tab"
+                aria-labelledby="tab-option"
               >
                 <div class="row">
                   <!-- Loop setting -->
-                  <div class="col-md-5 col-xs-12">
-                    <div class="form-check form-switch">
-                      <input id="random" class="form-check-input" type="checkbox" />
-                      <label class="form-check-label" for="random">
+                  <div class="col-12 md:col-5">
+                    <div class="form-field mb-3">
+                      <div class="switch"><input id="random" type="checkbox" role="switch" /></div>
+                      <label for="random">
                         <i class="bi bi-shuffle"></i>
                         Random
                       </label>
                     </div>
-                    <div class="form-check form-switch">
-                      <input id="playerloop" class="form-check-input" type="checkbox" />
-                      <label class="form-check-label" for="playerloop">
+                    <div class="form-field mb-3">
+                      <div class="switch">
+                        <input id="playerloop" type="checkbox" role="switch" />
+                      </div>
+                      <label for="playerloop">
                         <i class="bi bi-arrow-repeat"></i>
                         Loop
                       </label>
                     </div>
                     <hr />
-                    <div class="form-check form-switch">
-                      <input id="cc111loop" class="form-check-input" type="checkbox" />
-                      <label class="form-check-label" for="cc111loop"> CC#111 Loop </label>
+                    <div class="form-field mb-3">
+                      <div class="switch">
+                        <input id="cc111loop" type="checkbox" role="switch" />
+                      </div>
+                      <label for="cc111loop"> CC#111 Loop </label>
                     </div>
-                    <div class="form-check form-switch">
-                      <input id="falcomloop" class="form-check-input" type="checkbox" />
-                      <label class="form-check-label" for="falcomloop">
-                        Marker A-B (Ys2 Eternal)
-                      </label>
+                    <div class="form-field mb-3">
+                      <div class="switch">
+                        <input id="falcomloop" type="checkbox" role="switch" />
+                      </div>
+                      <label for="falcomloop"> Marker A-B (Ys2 Eternal) </label>
                     </div>
-                    <div class="form-check form-switch">
-                      <input id="mfi" class="form-check-input" type="checkbox" />
-                      <label class="form-check-label" for="mfi">MFi Loop</label>
+                    <div class="form-field mb-3">
+                      <div class="switch"><input id="mfi" type="checkbox" role="switch" /></div>
+                      <label for="mfi">MFi Loop</label>
                     </div>
                   </div>
                   <!-- Tempo and volume -->
-                  <div class="col-md-7 col-xs-12">
+                  <div class="col-12 md:col-7">
                     <div>
                       <label class="form-label" for="tempo">
                         Tempo: x
-                        <span id="tempo_value" class="badge bg-secondary"> 1.0 </span>
+                        <span id="tempo_value" class="badge theme-secondary"> 1.0 </span>
                       </label>
                       <div class="d-flex">
                         <div><i class="bi bi-clock"></i></div>
                         <input
                           id="tempo"
-                          class="form-range ml-1"
+                          class="form-range ms-1"
                           type="range"
                           value="1.0"
                           min="0.1"
@@ -609,7 +579,7 @@
                         />
                       </div>
                       <hr />
-                      <button id="reset" class="btn btn-outline-dark btn-sm" type="button">
+                      <button id="reset" class="btn-outline theme-secondary btn-sm" type="button">
                         <i class="bi bi-eject"></i>
                         Send GM Reset
                       </button>
@@ -630,7 +600,7 @@
                   <span class="input-group-text">
                     <i class="bi bi-soundwave"></i>
                   </span>
-                  <select id="synth" class="form-select" aria-describedby="wmlHelp">
+                  <select id="synth" class="form-control" aria-describedby="wmlHelp">
                     <option value="https://logue.dev/sf2synth.js/?url=Yamaha+XG+Sound+Set.sf2">
                       Yamaha XG Sound Set.sf2
                     </option>
@@ -689,10 +659,10 @@
         </section>
       </div>
     </main>
-    <footer class="footer mt-auto py-3 bg-body-tertiary">
+    <footer class="footer mt-auto py-5 bg-1">
       <address class="container mb-0">
         <a href="https://github.com/logue/smfplayer.js">SMF.Player</a>
-        &copy; 2013 imaya / GREE Inc. / &copy; 2013-2026 by
+        &copy; 2013 imaya / GREE Inc. / &copy; 2013-2027 by
         <a href="https://logue.dev/">Logue</a>
         . Licensed under the
         <a href="http://opensource.org/licenses/mit-license.php">MIT License</a>

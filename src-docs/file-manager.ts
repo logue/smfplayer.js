@@ -104,7 +104,7 @@ export class FileManager {
     const progressOuter = document.createElement('div');
     progressOuter.className = 'progress';
     const progressBar = document.createElement('div');
-    progressBar.className = 'progress-bar progress-warning';
+    progressBar.className = 'progress-bar theme-warning';
 
     progressOuter.append(progressBar);
     getElement('info').append(progressOuter);
@@ -122,8 +122,8 @@ export class FileManager {
 
     reader.onloadstart = () => {
       const info = getElement('info');
-      info.classList.remove('alert-success');
-      info.classList.add('alert-warning');
+      info.classList.remove('theme-success');
+      info.classList.add('theme-warning');
     };
 
     reader.onprogress = event => {

@@ -131,7 +131,7 @@ export class PlayerController {
           event.stopPropagation();
           this.fileManager.handleFile(dt.files[0]);
         }
-        playerCard.classList.remove('bg-info');
+        playerCard.classList.remove('bg-subtle-info');
       },
       { capture: false }
     );
@@ -141,7 +141,7 @@ export class PlayerController {
       event => {
         event.preventDefault();
         event.stopPropagation();
-        playerCard.classList.add('bg-info');
+        playerCard.classList.add('bg-subtle-info');
       },
       { capture: false }
     );
@@ -151,7 +151,7 @@ export class PlayerController {
       event => {
         event.preventDefault();
         event.stopPropagation();
-        playerCard.classList.remove('bg-info');
+        playerCard.classList.remove('bg-subtle-info');
       },
       { capture: false }
     );
