@@ -81,7 +81,7 @@
     "skills:update": "pnpm dlx skills@1.11.0 update -p",
     "test": "rs test",
     "test:watch": "rs test --watch",
-    "version": "auto-changelog -p && git add CHANGELOG.md"
+    "version": "auto-changelog -p --commit-limit false && git add CHANGELOG.md"
   },
   "dependencies": {
     "encoding-japanese": "^2.5.0",
@@ -97,6 +97,7 @@
     "@types/streamsaver": "^2.0.5",
     "@zip.js/zip.js": "^2.33.0",
     "annealer": "^0.5.1",
+    "auto-changelog": "^2.7.0",
     "bootstrap": "6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.2",
     "buffer": "^6.0.3",
