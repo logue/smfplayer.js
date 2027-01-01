@@ -1,6 +1,6 @@
 {
   "name": "@logue/smfplayer",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "smfplayer.js is JavaScript based Standard Midi Player for WebMidiLink based synthesizer.",
   "keywords": [
     "mabinogi",
