@@ -2,12 +2,11 @@ import * as zip from '@zip.js/zip.js';
 import { convert } from 'encoding-japanese';
 import { createWriteStream } from 'streamsaver';
 
-import { CONSTANTS, FILE_LOADERS } from './constants';
-import { getElement, getInput, getSelect } from './dom';
-import { UIManager } from './ui-manager';
-
-import type { AppParameters, AppState } from './state';
 import type Player from '@/Sequencer';
+import { CONSTANTS, FILE_LOADERS } from '@docs/core/constants';
+import type { AppParameters, AppState } from '@docs/core/state';
+import { getElement, getInput, getSelect } from '@docs/ui/dom';
+import { UIManager } from '@docs/ui/ui-manager';
 
 /**
  * File Manager
@@ -17,6 +16,10 @@ export class FileManager {
   private readonly appState: AppState;
   private readonly params: AppParameters;
   private currentZip: zip.ZipReader<Blob> | null = null;
+  /** 曲を読み込んだ時点の選択内容 */
+  private loadedSelection = '';
+  /** 読み込んだ曲のファイル名 */
+  loadedName = '';
 
   constructor(player: Player, appState: AppState, parameters: AppParameters) {
     this.player = player;
@@ -51,9 +54,7 @@ export class FileManager {
 
     const data = await this.extract(filename);
 
-    this.handleInput(filename, data);
-
-    UIManager.updateInfo(`Now playing "${filename}".`, true);
+    if (!this.handleInput(filename, data)) return;
 
     this.updateDocumentMetadata(filename);
     this.updateUrlHash(filename);
@@ -62,7 +63,7 @@ export class FileManager {
   /**
    * Handle file input (load and play)
    */
-  private handleInput(filename: string, buffer: Uint8Array): void {
+  private handleInput(filename: string, buffer: Uint8Array): boolean {
     // Note: stop() and init() are called by the loader methods (e.g., loadMidiFile)
     // but we ensure all sounds are stopped here
     this.player.sendAllSoundOff();
@@ -81,18 +82,44 @@ export class FileManager {
           `Error: Failed to load "${filename}". File may be corrupted or invalid.`,
           false
         );
-        return;
+        return false;
       }
     } else {
       console.error(`Unsupported file extension: ${extension}`);
       UIManager.updateInfo(`Error: Unsupported file type "${extension}".`, false);
-      return;
+      return false;
     }
 
     this.player.setMasterVolume(
       Number(getInput('volume').value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
     );
+    this.loadedSelection = this.getSelection();
+    this.loadedName = filename;
     this.player.play();
+
+    UIManager.updateInfo(
+      this.player.ready
+        ? `Now playing "${filename}".`
+        : `Waiting for the synthesizer to play "${filename}"...`,
+      this.player.ready
+    );
+    return true;
+  }
+
+  /** 選択中のアーカイブとファイル */
+  private getSelection(): string {
+    return JSON.stringify([getSelect('zips').value, getSelect('files').value]);
+  }
+
+  /**
+   * Play the selected file. It is loaded first when it is not the current one.
+   */
+  async playSelected(): Promise<void> {
+    if (this.player.track.length === 0 || this.loadedSelection !== this.getSelection()) {
+      await this.handleSelect();
+    } else {
+      this.player.play();
+    }
   }
 
   /**
@@ -117,7 +144,6 @@ export class FileManager {
       const input = new Uint8Array(reader.result as ArrayBuffer);
       this.handleInput(file.name, input);
       progressOuter.remove();
-      UIManager.updateInfo(`Now Playing "${file.name}".`, true);
     };
 
     reader.onloadstart = () => {

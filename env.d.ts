@@ -2,6 +2,7 @@ declare const __APP_VERSION__: string;
 declare const __BUILD_DATE__: string;
 
 interface ImportMetaEnv {
+  readonly DEV: boolean;
   readonly VITE_WML_URL?: string;
 }
 

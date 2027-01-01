@@ -1,13 +1,14 @@
 import QueryString from 'query-string';
 
 import { App } from './app';
-import { AppState, type AppParameters } from './state';
-import './style.scss';
-import 'bootstrap-icons/font/bootstrap-icons.css';
-import 'dseg/css/dseg.css';
-import { UIManager } from './ui-manager';
 
 import Player from '@/Sequencer';
+import { AppState, type AppParameters } from '@docs/core/state';
+import { UIManager } from '@docs/ui/ui-manager';
+
+import './styles/index.scss';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import 'dseg/css/dseg.css';
 
 // Initialize global instances
 const player = new Player('#wml');

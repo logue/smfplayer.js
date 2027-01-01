@@ -1,14 +1,14 @@
-import { CONSTANTS } from './constants';
-import { getInput, getSelect } from './dom';
-import { FileManager } from './file-manager';
-import { MessageHandler } from './message-handler';
-import { PlayerController } from './player-controller';
-import { ProgressMonitor } from './progress-monitor';
-import { ThemeManager } from './theme-manager';
-import { UIManager } from './ui-manager';
-
-import type { AppParameters, AppState } from './state';
 import type Player from '@/Sequencer';
+import { CONSTANTS } from '@docs/core/constants';
+import type { AppParameters, AppState } from '@docs/core/state';
+import { resolveSynthUrl } from '@docs/core/synth-url';
+import { FileManager } from '@docs/services/file-manager';
+import { MessageHandler } from '@docs/services/message-handler';
+import { getInput, getSelect } from '@docs/ui/dom';
+import { PlayerController } from '@docs/ui/player-controller';
+import { ProgressMonitor } from '@docs/ui/progress-monitor';
+import { ThemeManager } from '@docs/ui/theme-manager';
+import { UIManager } from '@docs/ui/ui-manager';
 
 /**
  * Main Application
@@ -31,7 +31,7 @@ export class App {
     this.fileManager = new FileManager(player, appState, parameters);
     this.playerController = new PlayerController(player, this.fileManager);
     this.progressMonitor = new ProgressMonitor(player, appState);
-    this.messageHandler = new MessageHandler(player, this.fileManager, appState);
+    this.messageHandler = new MessageHandler(player, this.fileManager);
     this.themeManager = new ThemeManager(player);
   }
 
@@ -41,7 +41,9 @@ export class App {
     this.player.setMasterVolume(
       Number(getInput('volume').value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
     );
-    this.player.setWebMidiLink(import.meta.env.VITE_WML_URL ?? 'https://logue.dev/sf2synth.js/');
+    this.player.setWebMidiLink(
+      import.meta.env.VITE_WML_URL ?? resolveSynthUrl('https://logue.dev/sf2synth.js/')
+    );
 
     // Initialize UI components
     UIManager.initializeTooltips();

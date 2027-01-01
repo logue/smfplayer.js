@@ -64,7 +64,7 @@
   "scripts": {
     "dev": "rs dev --open",
     "lint": "run-s 'lint:*' --",
-    "lint:annealer": "anyl --write .",
+    "lint:annealer": "anyl --class-order bootstrap --write .",
     "lint:prettier": "rs fmt .",
     "lint:rslint": "rs lint . --fix",
     "analyze": "cross-env RSDOCTOR=true rs lib",
@@ -79,6 +79,8 @@
     "skills:check": "pnpm dlx skills@1.11.0 check",
     "skills:install": "pnpm dlx skills@1.11.0 install --frozen-lockfile",
     "skills:update": "pnpm dlx skills@1.11.0 update -p",
+    "test": "rs test",
+    "test:watch": "rs test --watch",
     "version": "auto-changelog -p && git add CHANGELOG.md"
   },
   "dependencies": {
@@ -98,8 +100,10 @@
     "bootstrap": "6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.2",
     "buffer": "^6.0.3",
+    "cross-env": "^10.1.0",
     "dseg": "^0.46.0",
     "eslint-config-prettier": "^10.3.0",
+    "happy-dom": "^21.0.4",
     "npm-run-all2": "^9.1.0",
     "query-string": "^10.0.1",
     "rimraf": "^6.1.7",

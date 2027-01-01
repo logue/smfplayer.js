@@ -102,18 +102,33 @@ const TSCONFIG_PATHS = [
   // for app
   './tsconfig.rsbuild.json',
   // for library build
-  './tsconfig.rslib.json'
+  './tsconfig.rslib.json',
   // for docs build
   //'./tsconfig.rspress.json',
   // for testing
-  //'./tsconfig.rstest.json'
+  './tsconfig.rstest.json'
 ];
 
 const APP_FILES = ['**/*.{ts,mts,tsx,js,mjs,jsx,json,jsonc,vue,astro,svelte}'];
 const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
 
+/** Keep in sync with `paths` in tsconfig.rslib.json and tsconfig.rsbuild.json. */
+const ALIAS = {
+  '@': path.resolve(import.meta.dirname, 'src'),
+  '@docs': path.resolve(import.meta.dirname, 'src-docs')
+};
+
+/** Serve the synthesizers from the dev server, as sf2synth.js can only notify a same-origin page. */
+const SYNTH_PROXY = Object.fromEntries(
+  ['/sf2synth.js/', '/Wml2WebMidiApi/', '/MabiMmlEmu/', '/cdn-cgi/'].map(pathname => [
+    pathname,
+    { target: 'https://logue.dev', changeOrigin: true }
+  ])
+);
+
 define.app({
   plugins: [pluginSass(), pluginTypeCheck()],
+  server: { proxy: SYNTH_PROXY },
   source: {
     define: createBuildDefines(),
     entry: { index: './src-docs/index.ts' },
@@ -121,13 +136,9 @@ define.app({
     tsconfigPath: './tsconfig.rsbuild.json'
   },
   html: {
-    template: './index.html'
+    template: './src-docs/index.html'
   },
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, 'src')
-    }
-  },
+  resolve: { alias: ALIAS },
   output: {
     // Relative to each referencing file, so that fonts in CSS also resolve on a sub path.
     assetPrefix: 'auto',
@@ -221,6 +232,23 @@ define.lib({
   ]
 });
 /**
+ * Rstest Config
+ * @see {@link https://rstest.rs/config/ | Rstest Config}
+ */
+define.test({
+  // Do not inherit define.app(): tests need neither the HTML template nor the type checker.
+  extends: {},
+  include: ['src/**/*.test.ts', 'src-docs/**/*.test.ts'],
+  testEnvironment: 'happy-dom',
+  restoreMocks: true,
+  source: {
+    define: createBuildDefines(),
+    tsconfigPath: './tsconfig.rstest.json'
+  },
+  resolve: { alias: ALIAS }
+});
+
+/**
  * Rslint Config
  * @see {@link https://rslint.rs/config/ | Rslint Config}
  */
@@ -308,7 +336,7 @@ define.lint(
         'import/no-relative-parent-imports': [
           'error',
           {
-            ignore: ['^@/']
+            ignore: ['^@/', '^@docs/']
           }
         ],
         'import/order': [
@@ -328,7 +356,7 @@ define.lint(
               },
               {
                 group: 'internal',
-                pattern: '{@/**}',
+                pattern: '{@/**,@docs/**}',
                 position: 'before'
               }
             ],

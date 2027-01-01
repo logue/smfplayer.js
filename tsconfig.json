@@ -13,6 +13,10 @@
     // For build library use
     {
       "path": "./tsconfig.rslib.json"
+    },
+    // For tests
+    {
+      "path": "./tsconfig.rstest.json"
     }
   ]
 }

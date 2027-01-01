@@ -1,8 +1,8 @@
-import { CONSTANTS } from './constants';
 import { getElement, getInput } from './dom';
 
-import type { AppState } from './state';
 import type Player from '@/Sequencer';
+import { CONSTANTS } from '@docs/core/constants';
+import type { AppState } from '@docs/core/state';
 
 /**
  * Progress Monitor
@@ -23,7 +23,7 @@ export class ProgressMonitor {
   }
 
   private update(): void {
-    if (!this.appState.isReady) return;
+    if (!this.player.ready) return;
 
     this.updatePlayButton();
     this.updateProgressBar();
@@ -53,7 +53,7 @@ export class ProgressMonitor {
 
     const percentage = Math.min(
       100,
-      Math.round((this.player.getPosition() / this.player.getLength()) * 100)
+      Math.round((this.player.getPosition() / (this.player.getLength() || 1)) * 100)
     );
 
     progressBar.style.width = `${percentage}%`;

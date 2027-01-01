@@ -1,8 +1,9 @@
-import { CONSTANTS } from './constants';
 import { getElement, getInput, getSelect } from './dom';
 
-import type { FileManager } from './file-manager';
 import type Player from '@/Sequencer';
+import { CONSTANTS } from '@docs/core/constants';
+import { resolveSynthUrl } from '@docs/core/synth-url';
+import type { FileManager } from '@docs/services/file-manager';
 
 /**
  * Player Controller
@@ -81,7 +82,7 @@ export class PlayerController {
     // Play/Pause button
     getElement('play').addEventListener('click', () => {
       if (this.player.pause) {
-        this.player.play();
+        void this.fileManager.playSelected();
       } else {
         this.player.stop();
       }
@@ -89,11 +90,8 @@ export class PlayerController {
 
     // Stop button
     getElement('stop').addEventListener('click', () => {
-      void this.fileManager.handleSelect();
+      this.player.rewind();
       history.pushState('', document.title, globalThis.location.pathname);
-      setTimeout(() => {
-        this.player.stop();
-      }, 51);
     });
 
     // Panic button
@@ -115,7 +113,7 @@ export class PlayerController {
     const synth = getSelect('synth');
     synth.addEventListener('change', () => {
       this.player.stop();
-      this.player.setWebMidiLink(synth.value);
+      this.player.setWebMidiLink(resolveSynthUrl(synth.value));
     });
   }
 

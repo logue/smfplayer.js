@@ -46,7 +46,7 @@
     </script>
   </head>
 
-  <body class="d-flex flex-column h-100">
+  <body class="d-flex h-100 flex-column">
     <!-- icons -->
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
       <symbol id="circle-half" viewBox="0 0 16 16">
@@ -68,7 +68,7 @@
     </svg>
 
     <!-- Theme Switcher-->
-    <div class="position-fixed bottom-0 end-0 mb-5 me-5 bd-mode-toggle" style="z-index: 1500">
+    <div class="bd-mode-toggle position-fixed bottom-0 end-0 me-5 mb-5" style="z-index: 1500">
       <button
         id="bd-theme"
         class="btn-solid theme-primary"
@@ -95,7 +95,7 @@
           Dark
         </button>
         <button
-          class="menu-item active"
+          class="active menu-item"
           type="button"
           aria-pressed="true"
           data-bs-theme-value="auto"
@@ -112,7 +112,7 @@
         <div class="container-fluid">
           <a class="navbar-brand" href="https://logue.dev/smfplayer.js/">smfplayer.js</a>
           <button
-            class="navbar-toggler btn-icon"
+            class="btn-icon navbar-toggler"
             type="button"
             aria-label="Toggle navigation"
             aria-controls="navbarDrawer"
@@ -123,11 +123,11 @@
           </button>
           <dialog
             id="navbarDrawer"
-            class="md:drawer drawer-end"
+            class="drawer-end md:drawer"
             aria-labelledby="navbarDrawerLabel"
           >
             <div class="drawer-header">
-              <h2 id="navbarDrawerLabel" class="drawer-title h5">smfplayer.js</h2>
+              <h2 id="navbarDrawerLabel" class="h5 drawer-title">smfplayer.js</h2>
               <button
                 class="btn-close"
                 type="button"
@@ -138,7 +138,7 @@
             <div class="drawer-body">
               <ul class="nav navbar-nav md:ms-auto">
                 <li class="nav-item">
-                  <a class="nav-link active" aria-current="page" href="./">Home</a>
+                  <a class="active nav-link" href="./" aria-current="page">Home</a>
                 </li>
                 <li class="nav-item">
                   <a class="nav-link" href="debug.html">sf2.js debug test</a>
@@ -194,7 +194,7 @@
             aria-valuemin="0"
             aria-valuemax="100"
           >
-            <div class="progress-bar percentage" style="width: 0%" role="progressbar">0%</div>
+            <div class="percentage progress-bar" style="width: 0%" role="progressbar">0%</div>
           </div>
         </div>
 
@@ -202,16 +202,16 @@
         <section id="player" class="card mb-5">
           <div class="card-header">
             <h2 class="h5">MIDI Player</h2>
-            <h3 class="card-subtitle fg-2 h6">
+            <h3 class="h6 card-subtitle fg-2">
               Drag and drop *.mid, *.mld, *.ms2mml, *.mms, *.mml, *.mmi file here, to play local
               midi file.
             </h3>
             <!-- Tabs -->
-            <ul id="control-tab" class="nav nav-tabs card-header-tabs" role="tablist">
+            <ul id="control-tab" class="card-header-tabs nav nav-tabs" role="tablist">
               <li class="nav-item" role="presentation">
                 <button
                   id="tab-player"
-                  class="nav-link active"
+                  class="active nav-link"
                   type="button"
                   role="tab"
                   aria-controls="player-tab-content"
@@ -249,12 +249,12 @@
                 aria-labelledby="tab-player"
               >
                 <!-- Player control -->
-                <div class="sm:d-flex align-items-center mb-3">
+                <div class="align-items-center mb-3 sm:d-flex">
                   <div>
                     <!-- previous music button -->
                     <button
                       id="prev"
-                      class="btn-solid theme-info btn-lg control-btn"
+                      class="control-btn btn-lg btn-solid theme-info"
                       title="Previous Music"
                       type="button"
                       disabled="disabled"
@@ -264,7 +264,7 @@
                     <!-- Play/Stop button -->
                     <button
                       id="play"
-                      class="btn-solid theme-primary btn-lg control-btn"
+                      class="control-btn btn-lg btn-solid theme-primary"
                       title="Play / Pause"
                       type="button"
                       disabled="disabled"
@@ -274,7 +274,7 @@
                     <!-- Stop button -->
                     <button
                       id="stop"
-                      class="btn-solid theme-danger btn-lg control-btn"
+                      class="control-btn btn-lg btn-solid theme-danger"
                       title="Stop"
                       type="button"
                       disabled="disabled"
@@ -284,7 +284,7 @@
                     <!-- Next button -->
                     <button
                       id="next"
-                      class="btn-solid theme-info btn-lg control-btn"
+                      class="control-btn btn-lg btn-solid theme-info"
                       title="Next Music"
                       type="button"
                       disabled="disabled"
@@ -294,7 +294,7 @@
                     <!-- Panic button -->
                     <button
                       id="panic"
-                      class="btn-solid theme-warning btn-lg control-btn"
+                      class="control-btn btn-lg btn-solid theme-warning"
                       title="Panic"
                       type="button"
                       disabled="disabled"
@@ -355,7 +355,7 @@
                     <!-- Music progress -->
                     <div id="music-progress" class="progress">
                       <div
-                        class="progress-bar percentage"
+                        class="percentage progress-bar"
                         style="width: 0%"
                         role="progressbar"
                         aria-label="Music progress"
@@ -369,7 +369,7 @@
                 </div>
                 <!-- Midi selector -->
                 <div class="row">
-                  <div class="col-12 md:col-7 mb-3">
+                  <div class="col-12 mb-3 md:col-7">
                     <label class="form-label" for="files">Sequence file:</label>
                     <div class="input-group">
                       <span class="input-group-text">
@@ -388,7 +388,7 @@
                       </button>
                     </div>
                   </div>
-                  <div class="col-12 md:col-5 mb-3">
+                  <div class="col-12 mb-3 md:col-5">
                     <label class="form-label" for="zips"> Zip archive file: </label>
                     <div class="input-group">
                       <span class="input-group-text" aria-hidden>
@@ -475,7 +475,7 @@
                 </div>
                 <!-- Meta info -->
                 <div class="row">
-                  <div class="col-12 md:col-7 mb-3">
+                  <div class="col-12 mb-3 md:col-7">
                     <label class="form-label" for="music_title">Title</label>
                     <div class="input-group">
                       <span class="input-group-text">
@@ -489,7 +489,7 @@
                       />
                     </div>
                   </div>
-                  <div class="col-12 md:col-5 mb-3">
+                  <div class="col-12 mb-3 md:col-5">
                     <label class="form-label" for="copyright">Copyright</label>
                     <div class="input-group">
                       <span class="input-group-text">
@@ -579,7 +579,7 @@
                         />
                       </div>
                       <hr />
-                      <button id="reset" class="btn-outline theme-secondary btn-sm" type="button">
+                      <button id="reset" class="btn-outline btn-sm theme-secondary" type="button">
                         <i class="bi bi-eject"></i>
                         Send GM Reset
                       </button>
@@ -594,7 +594,7 @@
         <section class="card">
           <div class="card-header">
             <div class="d-flex justify-content-between">
-              <h2 class="h5"><label for="synth">Synthesyther</label></h2>
+              <h2 class="h5"><label for="synth">Synthesizer</label></h2>
               <div>
                 <div class="input-group">
                   <span class="input-group-text">

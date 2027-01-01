@@ -1,7 +1,7 @@
 {
   "extends": "@tsconfig/node-lts/tsconfig.json",
   "include": ["env.d.ts", "src/**/*"],
-  "exclude": ["**/node_modules", "**/.*/", "src/**/__tests__/*"],
+  "exclude": ["**/node_modules", "**/.*/", "**/__tests__/**"],
   "compilerOptions": {
     "declaration": true,
     "emitDeclarationOnly": true,

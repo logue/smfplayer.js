@@ -1,6 +1,5 @@
-import { CONSTANTS, type Theme } from './constants';
-
 import type Player from '@/Sequencer';
+import { CONSTANTS, type Theme } from '@docs/core/constants';
 
 const isTheme = (value: unknown): value is Theme =>
   value === 'light' || value === 'dark' || value === 'auto';

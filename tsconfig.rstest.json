@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.rsbuild.json",
+  "include": ["env.d.ts", "src/**/*", "src-docs/**/*"],
+  "exclude": ["**/node_modules", "**/.*/"],
+  "compilerOptions": {
+    "noEmit": true,
+    "emitDeclarationOnly": false,
+    "declaration": false,
+    "tsBuildInfoFile": "./.rstack/tsconfig.rstest.tsbuildinfo"
+  }
+}
