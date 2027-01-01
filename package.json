@@ -42,12 +42,12 @@
   ],
   "main": "dist/smfplayer.umd.js",
   "module": "dist/smfplayer.es.js",
-  "types": "dist/smfplayer.d.ts",
+  "types": "dist/index.d.ts",
   "jsdelivr": "dist/smfplayer.iife.js",
   "unpkg": "dist/smfplayer.iife.js",
   "exports": {
     ".": {
-      "types": "./dist/smfplayer.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/smfplayer.es.js"
     }
   },
@@ -56,16 +56,16 @@
   },
   "packageManager": "pnpm@11.22.0",
   "scripts": {
-    "dev": "vp dev --mode=docs",
-    "clean": "rimraf node_modules/.vite",
-    "build": "vp build && vp pack",
-    "build:docs": "vp build --mode=docs",
+    "dev": "rs dev",
+    "clean": "rimraf .rstack node_modules/.cache",
+    "build": "rs lib",
+    "build:docs": "rs build",
     "build:clean": "rimraf dist",
     "typecheck": "tsc --noEmit",
-    "lint": "vp check --fix",
-    "preview": "vp preview --mode=docs",
-    "prepare": "vp config",
-    "check": "vp check"
+    "lint": "rs lint --fix",
+    "preview": "rs preview",
+    "prepare": "rs hooks",
+    "check": "rs check"
   },
   "dependencies": {
     "encoding-japanese": "^2.2.0",
@@ -73,23 +73,22 @@
   },
   "devDependencies": {
     "@popperjs/core": "^2.11.8",
+    "@rsbuild/plugin-sass": "^2.1.1",
+    "@rsbuild/plugin-type-check": "^2.0.0",
     "@types/bootstrap": "^5.2.11",
     "@types/ini": "^4.1.1",
     "@types/node": "^26.2.0",
     "@types/streamsaver": "^2.0.5",
     "@zip.js/zip.js": "^2.8.52",
-    "bootstrap": "5.3.8",
+    "bootstrap": "6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.1",
     "buffer": "^6.0.3",
     "dseg": "^0.46.0",
     "query-string": "^9.5.0",
     "rimraf": "^6.1.3",
+    "rstack": "^0.11.0",
     "sass-embedded": "^1.102.0",
     "streamsaver": "^2.0.6",
-    "typescript": "^7.1.2",
-    "vite": "catalog:",
-    "vite-plugin-banner": "^0.8.1",
-    "vite-plugin-checker": "^0.14.5",
-    "vite-plus": "catalog:"
+    "typescript": "^7.1.2"
   }
 }

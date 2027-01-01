@@ -18,6 +18,11 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["env.d.ts", "vite.config.ts", "src/**/*.ts", "src-docs/**/*.ts"],
+  "include": [
+    "env.d.ts",
+    "rstack.config.ts",
+    "src/**/*.ts",
+    "src-docs/**/*.ts"
+  ],
   "exclude": ["node_modules", "dist", "docs"]
 }

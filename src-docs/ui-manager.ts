@@ -34,7 +34,7 @@ export class UIManager {
       const tabTrigger = new Tab(triggerEl);
       triggerEl.addEventListener('click', event => {
         event.preventDefault();
-        tabTrigger.show();
+        void tabTrigger.show();
       });
     });
   }

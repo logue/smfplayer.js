@@ -5,6 +5,8 @@ import Player from '@/Sequencer';
 import { Application } from './app';
 import { AppState, type AppParams } from './state';
 import './style.scss';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import 'dseg/css/dseg.css';
 import { UIManager } from './ui-manager';
 
 // Initialize global instances

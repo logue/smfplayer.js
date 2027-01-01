@@ -781,7 +781,7 @@ export default class MldParser extends AbstractParser<
 
     for (const element of plainTracks) {
       const track = element;
-      let trackData: number[] = [];
+      const trackData: number[] = [];
       for (const element of track) {
         Array.prototype.push.apply(trackData, element);
       }

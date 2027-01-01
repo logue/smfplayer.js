@@ -69,7 +69,7 @@ export default class PSGConverter implements PSGConverterOptions {
   }
 
   parse(): void {
-    let mmls: string[] = [];
+    const mmls: string[] = [];
     try {
       const pattern = new RegExp(
         PSGConverter.PATTERN.source,
