@@ -14,12 +14,12 @@ This program is side of sequencer. Tone Generator side is [sf2synth.js](https://
 ## Usage
 
 ```js
-import SMF from '@logue/smfplayer';
+import SMF from "@logue/smfplayer";
 
 const player = new SMF.Player();
 
 window.addEventListener(
-  'DOMContentLoaded',
+  "DOMContentLoaded",
   () => {
     /** @type {boolean} */
     const loop = true;
@@ -41,12 +41,12 @@ window.addEventListener(
     player.setMFiLoop(mfi); // MFi Loop
     player.setTempoRate(tempo); // Playback tempo rate
     player.setMasterVolume(volume); // Master Volume
-    player.setWebMidiLink('https://logue.dev/smfplayer.js/wml.html');
+    player.setWebMidiLink("https://logue.dev/smfplayer.js/wml.html");
 
     // load standard MIDI file
-    loadSMF('hoge.mid');
+    loadSMF("hoge.mid");
   },
-  false
+  false,
 );
 
 /**
@@ -54,48 +54,48 @@ window.addEventListener(
  */
 function loadSMF(url) {
   fetch(url)
-    .then(response => {
+    .then((response) => {
       if (!response.ok) {
-        throw new Error('HTTP error, status = ' + response.status);
+        throw new Error("HTTP error, status = " + response.status);
       }
       return response.arrayBuffer();
     })
-    .then(arraybuffer => {
+    .then((arraybuffer) => {
       const buffer = new Uint8Array(arraybuffer);
       /** @type {string} */
-      const ext = url.split('.').pop();
+      const ext = url.split(".").pop();
       switch (ext) {
-        case 'midi':
-        case 'mid':
+        case "midi":
+        case "mid":
           // Load MIDI file
           player.loadMidiFile(buffer);
           break;
-        case 'mld':
+        case "mld":
           // Load Polyphonic Ringtone File
           player.loadMldFile(buffer);
           break;
-        case 'ms2mml':
+        case "ms2mml":
           // Load Maple Story 2 MML File
           player.loadMs2MmlFile(buffer);
           break;
-        case 'mms':
+        case "mms":
           // Load MakiMabi Sequence MML File
           player.loadMakiMabiSequenceFile(buffer);
           break;
-        case 'mml':
+        case "mml":
           // Load 3MLE MML File
           player.load3MleFile(buffer);
           break;
-        case 'mmi':
+        case "mmi":
           // Load Mabicco MML File
           player.loadMabiIccoFile(buffer);
           break;
         default:
-          throw new Error('Unsupported format:' + ext);
+          throw new Error("Unsupported format:" + ext);
       }
       player.play();
     })
-    .catch(e => console.error(e));
+    .catch((e) => console.error(e));
 }
 ```
 
@@ -176,7 +176,7 @@ Recomposer file (\*.rcm) support.
 ## License
 
 Copyright &copy; 2013 imaya / GREE Inc.
-Copyright &copy; 2013-2025 by Logue.
+Copyright &copy; 2013-2027 by Logue.
 
 [PSGConverter.js](https://github.com/logue/PSGConverter) Copyright &copy; 2006-2012 by Logue.
 

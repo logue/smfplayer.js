@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="h-100" data-bs-theme="auto">
+<html class="h-100" lang="en" data-bs-theme="auto">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,29 +8,20 @@
       content="Soundfont2 based Web MIDI Player written in JavaScript. This MIDI Player can playback XG or GS formatted midi file."
     />
     <meta name="author" content="Logue" />
-    <meta
-      name="keywords"
-      content="smf, midi, gs, xg, gm, smfplayer.js, standard midi"
-    />
+    <meta name="keywords" content="smf, midi, gs, xg, gm, smfplayer.js, standard midi" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#712cf9" />
-    <meta property="og:title" content="Standard MIDI Player for Web" />
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content="https://logue.dev/smfplayer.js/" />
+    <meta content="Standard MIDI Player for Web" property="og:title" />
+    <meta content="article" property="og:type" />
+    <meta content="https://logue.dev/smfplayer.js/" property="og:url" />
+    <meta content="https://logue.dev/smfplayer.js/icon.png" property="og:image" />
+    <meta content="Logue's Lab" property="og:site_name" />
     <meta
-      property="og:image"
-      content="https://logue.dev/smfplayer.js/icon.png"
-    />
-    <meta property="og:site_name" content="Logue's Lab" />
-    <meta
-      property="og:description"
       content="Soundfont2 based Web MIDI Player written in JavaScript. This MIDI Player can playback XG or GS formatted midi file."
+      property="og:description"
     />
-    <meta property="fb:app_id" content="129144050466298" />
-    <meta
-      property="article:publisher"
-      content="https://www.facebook.com/logue256"
-    />
+    <meta content="129144050466298" property="fb:app_id" />
+    <meta content="https://www.facebook.com/logue256" property="article:publisher" />
     <meta name="twitter:card" content="Summary" />
     <meta name="twitter:site" content="@logue256" />
     <meta name="twitter:title" content="Standard MIDI Player for Web" />
@@ -39,18 +30,12 @@
       name="twitter:description"
       content="Soundfont2 based Web MIDI Player written in JavaScript. This MIDI Player can playback XG or GS formatted midi file. #Midi #smfplater"
     />
-    <meta
-      name="twitter:image"
-      content="https://logue.dev/smfplayer.js/icon.png"
-    />
+    <meta name="twitter:image" content="https://logue.dev/smfplayer.js/icon.png" />
     <title>Standard MIDI Player for Web</title>
-    <link rel="shortcuticon" href="./favicon.ico" />
-    <link rel="canonical" href="https://logue.dev/smfplayer.js/" />
+    <link href="./favicon.ico" rel="shortcuticon" />
+    <link href="https://logue.dev/smfplayer.js/" rel="canonical" />
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-2Y2FW3QEG4"
-    ></script>
+    <script src="https://www.googletagmanager.com/gtag/js?id=G-2Y2FW3QEG4" async></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -93,28 +78,25 @@
       style="z-index: 1500"
     >
       <button
-        class="btn btn-primary py-2 dropdown-toggle d-flex align-items-center"
         id="bd-theme"
+        class="btn btn-primary py-2 dropdown-toggle d-flex align-items-center"
         type="button"
+        aria-label="Toggle theme (auto)"
         aria-expanded="false"
         data-bs-toggle="dropdown"
-        aria-label="Toggle theme (auto)"
       >
         <svg class="bi my-1 theme-icon-active" width="1em" height="1em">
           <use href="#circle-half"></use>
         </svg>
-        <span class="visually-hidden" id="bd-theme-text">Toggle theme</span>
+        <span id="bd-theme-text" class="visually-hidden">Toggle theme</span>
       </button>
-      <ul
-        class="dropdown-menu dropdown-menu-end shadow"
-        aria-labelledby="bd-theme-text"
-      >
+      <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bd-theme-text">
         <li>
           <button
-            type="button"
             class="dropdown-item d-flex align-items-center"
-            data-bs-theme-value="light"
+            type="button"
             aria-pressed="false"
+            data-bs-theme-value="light"
           >
             <svg class="bi me-2 opacity-50 theme-icon" width="1em" height="1em">
               <use href="#sun-fill"></use>
@@ -127,10 +109,10 @@
         </li>
         <li>
           <button
-            type="button"
             class="dropdown-item d-flex align-items-center"
-            data-bs-theme-value="dark"
+            type="button"
             aria-pressed="false"
+            data-bs-theme-value="dark"
           >
             <svg class="bi me-2 opacity-50 theme-icon" width="1em" height="1em">
               <use href="#moon-stars-fill"></use>
@@ -143,10 +125,10 @@
         </li>
         <li>
           <button
-            type="button"
             class="dropdown-item d-flex align-items-center active"
-            data-bs-theme-value="auto"
+            type="button"
             aria-pressed="true"
+            data-bs-theme-value="auto"
           >
             <svg class="bi me-2 opacity-50 theme-icon" width="1em" height="1em">
               <use href="#circle-half"></use>
@@ -164,21 +146,19 @@
       <!-- Fixed navbar -->
       <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
         <div class="container-fluid d-flex justify-content-between">
-          <a class="navbar-brand" href="https://logue.dev/smfplayer.js/">
-            smfplayer.js
-          </a>
+          <a class="navbar-brand" href="https://logue.dev/smfplayer.js/"> smfplayer.js </a>
           <button
             class="navbar-toggler"
             type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarCollapse"
+            aria-label="Toggle navigation"
             aria-controls="navbarCollapse"
             aria-expanded="false"
-            aria-label="Toggle navigation"
+            data-bs-target="#navbarCollapse"
+            data-bs-toggle="collapse"
           >
             <span class="navbar-toggler-icon"></span>
           </button>
-          <div class="collapse navbar-collapse flex-grow-0" id="navbarCollapse">
+          <div id="navbarCollapse" class="collapse navbar-collapse flex-grow-0">
             <ul class="navbar-nav">
               <li class="nav-item">
                 <a class="nav-link active" href="./">Home</a>
@@ -187,10 +167,7 @@
                 <a class="nav-link" href="debug.html">sf2.js debug test</a>
               </li>
               <li class="nav-item">
-                <a
-                  class="nav-link"
-                  href="https://github.com/logue/smfplayer.js/"
-                >
+                <a class="nav-link" href="https://github.com/logue/smfplayer.js/">
                   <i class="bi bi-github"></i>
                 </a>
               </li>
@@ -198,12 +175,12 @@
             <ul class="navbar-nav">
               <li class="nav-item dropdown">
                 <a
+                  id="navbarDarkDropdownMenuLink"
                   class="nav-link dropdown-toggle"
                   href="#"
-                  id="navbarDarkDropdownMenuLink"
                   role="button"
-                  data-bs-toggle="dropdown"
                   aria-expanded="false"
+                  data-bs-toggle="dropdown"
                 >
                   See Also
                 </a>
@@ -212,34 +189,22 @@
                   aria-labelledby="navbarDarkDropdownMenuLink"
                 >
                   <li>
-                    <a
-                      class="dropdown-item"
-                      href="https://github.com/logue/smfplayer.js/"
-                    >
+                    <a class="dropdown-item" href="https://github.com/logue/smfplayer.js/">
                       smfplayer.js
                     </a>
                   </li>
                   <li>
-                    <a
-                      class="dropdown-item"
-                      href="https://github.com/logue/sf2synth.js/"
-                    >
+                    <a class="dropdown-item" href="https://github.com/logue/sf2synth.js/">
                       sf2synth.js
                     </a>
                   </li>
                   <li>
-                    <a
-                      class="dropdown-item"
-                      href="https://github.com/logue/Reverb.js/"
-                    >
+                    <a class="dropdown-item" href="https://github.com/logue/Reverb.js/">
                       Reverb.js
                     </a>
                   </li>
                   <li>
-                    <a
-                      class="dropdown-item"
-                      href="https://github.com/logue/MabiMmlEmu/"
-                    >
+                    <a class="dropdown-item" href="https://github.com/logue/MabiMmlEmu/">
                       MabiMmlEmu
                     </a>
                   </li>
@@ -253,69 +218,55 @@
 
     <main class="flex-shrink-0 my-3">
       <div class="container">
-        <div
-          id="info"
-          class="alert alert-warning alert-dismissible fade show"
-          role="alert"
-        >
+        <div id="info" class="alert alert-warning alert-dismissible fade show" role="alert">
           <p class="mb-0">Initializing...</p>
           <div
+            id="progress"
             class="progress hide"
             role="progressbar"
-            id="progress"
             aria-valuenow="0"
             aria-valuemin="0"
             aria-valuemax="100"
           >
-            <div
-              class="progress-bar percentage"
-              role="progressbar"
-              style="width: 0%"
-            >
-              0%
-            </div>
+            <div class="progress-bar percentage" style="width: 0%" role="progressbar">0%</div>
           </div>
         </div>
 
         <!-- player panel-->
-        <section class="card mb-3" id="player">
+        <section id="player" class="card mb-3">
           <div class="card-header">
             <h2 class="card-title h5">MIDI Player</h2>
             <h3 class="card-subtitle text-muted h6">
-              Drag and drop *.mid, *.mld, *.ms2mml, *.mms, *.mml, *.mmi file
-              here, to play local midi file.
+              Drag and drop *.mid, *.mld, *.ms2mml, *.mms, *.mml, *.mmi file here, to play local
+              midi file.
             </h3>
             <!-- Tabs -->
-            <ul
-              class="nav nav-tabs card-header-tabs"
-              id="control-tab"
-              role="tablist"
-            >
+            <ul id="control-tab" class="nav nav-tabs card-header-tabs" role="tablist">
               <li class="nav-item" role="presentation">
                 <button
-                  class="nav-link active"
                   id="tab-player"
-                  aria-current="true"
-                  data-bs-toggle="tab"
-                  data-bs-target="#player-tab-content"
+                  class="nav-link active"
                   type="button"
                   role="tab"
                   aria-controls="player-tab-content"
+                  aria-current="true"
                   aria-selected="true"
+                  data-bs-target="#player-tab-content"
+                  data-bs-toggle="tab"
                 >
                   Player
                 </button>
               </li>
               <li class="nav-item" role="presentation">
                 <button
-                  class="nav-link"
                   id="tab-option"
-                  aria-current="true"
-                  data-bs-toggle="tab"
-                  data-bs-target="#option-tab-content"
+                  class="nav-link"
                   type="button"
                   role="tab"
                   aria-controls="option-tab-content"
+                  aria-current="true"
+                  data-bs-target="#option-tab-content"
+                  data-bs-toggle="tab"
                 >
                   Option
                 </button>
@@ -324,10 +275,10 @@
           </div>
 
           <div class="card-body">
-            <div class="tab-content" id="plyaer-tab-contents">
+            <div id="plyaer-tab-contents" class="tab-content">
               <div
-                class="tab-pane fade show active"
                 id="player-tab-content"
+                class="tab-pane fade show active"
                 role="tabpanel"
                 aria-labelledby="player-tab"
               >
@@ -336,51 +287,51 @@
                   <div>
                     <!-- previous music button -->
                     <button
-                      type="button"
-                      class="btn btn-info btn-lg control-btn"
                       id="prev"
-                      disabled="disabled"
+                      class="btn btn-info btn-lg control-btn"
                       title="Previous Music"
+                      type="button"
+                      disabled="disabled"
                     >
                       <i class="bi bi-skip-start"></i>
                     </button>
                     <!-- Play/Stop button -->
                     <button
-                      type="button"
-                      class="btn btn-primary btn-lg control-btn"
                       id="play"
-                      disabled="disabled"
+                      class="btn btn-primary btn-lg control-btn"
                       title="Play / Pause"
+                      type="button"
+                      disabled="disabled"
                     >
                       <i class="bi bi-play"></i>
                     </button>
                     <!-- Stop button -->
                     <button
-                      type="button"
-                      class="btn btn-danger btn-lg control-btn"
                       id="stop"
-                      disabled="disabled"
+                      class="btn btn-danger btn-lg control-btn"
                       title="Stop"
+                      type="button"
+                      disabled="disabled"
                     >
                       <i class="bi bi-stop"></i>
                     </button>
                     <!-- Next button -->
                     <button
-                      type="button"
-                      class="btn btn-info btn-lg control-btn"
                       id="next"
-                      disabled="disabled"
+                      class="btn btn-info btn-lg control-btn"
                       title="Next Music"
+                      type="button"
+                      disabled="disabled"
                     >
                       <i class="bi bi-skip-end"></i>
                     </button>
                     <!-- Panic button -->
                     <button
-                      type="button"
-                      class="btn btn-warning btn-lg control-btn"
                       id="panic"
-                      disabled="disabled"
+                      class="btn btn-warning btn-lg control-btn"
                       title="Panic"
+                      type="button"
+                      disabled="disabled"
                     >
                       <i class="bi bi-exclamation-octagon"></i>
                     </button>
@@ -397,22 +348,20 @@
                     -->
                     <div>
                       <!-- Master Volume -->
-                      <label for="volume" class="form-label">
+                      <label class="form-label" for="volume">
                         Master Volume:
-                        <span id="volume_value" class="badge text-bg-secondary">
-                          0.5
-                        </span>
+                        <span id="volume_value" class="badge text-bg-secondary"> 0.5 </span>
                       </label>
                       <div class="d-flex">
                         <div><i class="bi bi-volume-off"></i></div>
                         <input
                           id="volume"
-                          type="range"
                           class="form-range mx-1"
+                          type="range"
+                          value="0.5"
                           min="0"
                           max="1"
                           step="0.01"
-                          value="0.5"
                         />
                         <div><i class="bi bi-volume-up"></i></div>
                       </div>
@@ -428,10 +377,7 @@
                         ~~~
                       </span>
                       <span id="clock" class="Clock-Time-Front h4">
-                        <i
-                          class="bi bi-clock"
-                          title="Current Time / Total Time"
-                        ></i>
+                        <i class="bi bi-clock" title="Current Time / Total Time"></i>
                         <span id="time-now">0:00:00</span>
                         /
                         <span id="time-total">0:00:00</span>
@@ -441,12 +387,12 @@
                       </span>
                     </div>
                     <!-- Music progress -->
-                    <div class="progress" id="music-progress">
+                    <div id="music-progress" class="progress">
                       <div
                         class="progress-bar percentage"
+                        style="width: 0%"
                         role="progressbar"
                         aria-label="Music progress"
-                        style="width: 0%"
                         aria-valuemin="0"
                         aria-valuemax="100"
                       >
@@ -467,19 +413,17 @@
                         <!-- The MIDI files in zip files will be extracted here.-->
                       </select>
                       <button
-                        class="btn btn-secondary"
-                        type="button"
-                        title="Download"
                         id="download"
+                        class="btn btn-secondary"
+                        title="Download"
+                        type="button"
                       >
                         <i class="bi bi-download"></i>
                       </button>
                     </div>
                   </div>
                   <div class="col-md-5 col-xs-12 mb-2">
-                    <label for="zips" class="form-label">
-                      Zip archive file:
-                    </label>
+                    <label class="form-label" for="zips"> Zip archive file: </label>
                     <div class="input-group">
                       <span class="input-group-text" aria-hidden>
                         <i class="bi bi-file-earmark-zip"></i>
@@ -489,143 +433,76 @@
                         <option value="files/YAMAHA mididata library.zip">
                           YAMAHA mididata library.zip
                         </option>
-                        <option
-                          value="files/適当詰め合わせ.zip"
-                          selected="selected"
-                        >
+                        <option value="files/適当詰め合わせ.zip" selected="selected">
                           適当詰め合わせ.zip
                         </option>
-                        <option disabled="disabled">
-                          ------------------------------
-                        </option>
+                        <option disabled="disabled">------------------------------</option>
                         <optgroup label="MML">
                           <option value="files/ms2mml_sample.zip">
                             Maple Story MML Sample.zip
                           </option>
-                          <option value="files/3MLE_Sample.zip">
-                            3MLE Sample
-                          </option>
+                          <option value="files/3MLE_Sample.zip">3MLE Sample</option>
                           <option value="files/MakimabiSequence_Sample.zip">
                             Makimabi Sequence Sample
                           </option>
-                          <option value="files/MabiIcco_Sample.zip">
-                            MabiIcco Sample
-                          </option>
+                          <option value="files/MabiIcco_Sample.zip">MabiIcco Sample</option>
                         </optgroup>
-                        <option disabled="disabled">
-                          ------------------------------
-                        </option>
+                        <option disabled="disabled">------------------------------</option>
                         <option value="files/Midi01.zip">Midi01.zip</option>
                         <option value="files/Midi03.zip">Midi03.zip</option>
                         <option value="files/Midi04.zip">Midi04.zip</option>
-                        <option disabled="disabled">
-                          ------------------------------
-                        </option>
+                        <option disabled="disabled">------------------------------</option>
                         <optgroup label="Famicom / NES / Super Famicom / SNES">
-                          <option value="files/Chrono_Trigger.zip">
-                            Chrono Trigger
-                          </option>
-                          <option value="files/Dragon_Warrior_2.zip">
-                            Dragon Quest II
-                          </option>
-                          <option value="files/Dragon_Warrior_3.zip">
-                            Dragon Quest III
-                          </option>
-                          <option value="files/Dragon_Warrior_4.zip">
-                            Dragon Quest IV
-                          </option>
-                          <option value="files/Final_Fantasy_4.zip">
-                            Final Fantasy IV
-                          </option>
-                          <option value="files/Final_Fantasy_5.zip">
-                            Final Fantasy V
-                          </option>
-                          <option value="files/Final_Fantasy_6.zip">
-                            Final Fantasy VI
-                          </option>
-                          <option value="files/Secret_of_Mana.zip">
-                            Secret of Mana
-                          </option>
-                          <option value="files/Super_Donkey_Kong.zip">
-                            Super Donkey Kong
-                          </option>
-                          <option
-                            value="files/Zelda_3_-_A_Link_to_the_Past.zip"
-                          >
+                          <option value="files/Chrono_Trigger.zip">Chrono Trigger</option>
+                          <option value="files/Dragon_Warrior_2.zip">Dragon Quest II</option>
+                          <option value="files/Dragon_Warrior_3.zip">Dragon Quest III</option>
+                          <option value="files/Dragon_Warrior_4.zip">Dragon Quest IV</option>
+                          <option value="files/Final_Fantasy_4.zip">Final Fantasy IV</option>
+                          <option value="files/Final_Fantasy_5.zip">Final Fantasy V</option>
+                          <option value="files/Final_Fantasy_6.zip">Final Fantasy VI</option>
+                          <option value="files/Secret_of_Mana.zip">Secret of Mana</option>
+                          <option value="files/Super_Donkey_Kong.zip">Super Donkey Kong</option>
+                          <option value="files/Zelda_3_-_A_Link_to_the_Past.zip">
                             Legend of Zelda
                           </option>
                         </optgroup>
                         <optgroup label="PlayStation / PlayStation2">
-                          <option value="files/A-Train_Global.zip">
-                            A-Train 4 Global
-                          </option>
+                          <option value="files/A-Train_Global.zip">A-Train 4 Global</option>
                           <option value="files/Alundra.zip">Alundra</option>
-                          <option value="files/Breath_of_Fire_4.zip">
-                            Breath of Fire IV
-                          </option>
-                          <option value="files/Final_Fantasy_7.zip">
-                            Final Fantasy VII
-                          </option>
-                          <option value="files/Final_Fantasy_8.zip">
-                            Final Fantasy VIII
-                          </option>
-                          <option value="files/Final_Fantasy_9.zip">
-                            Final Fantasy XI
-                          </option>
-                          <option value="files/Final_Fantasy_10.zip">
-                            Final Fantasy X
-                          </option>
-                          <option value="files/Final_Fantasy_11.zip">
-                            Final Fantasy XI
-                          </option>
-                          <option value="files/Legend_of_Mana.zip">
-                            Legend of Mana
-                          </option>
-                          <option value="files/Silent_Hill.zip">
-                            Silent Hill
-                          </option>
+                          <option value="files/Breath_of_Fire_4.zip">Breath of Fire IV</option>
+                          <option value="files/Final_Fantasy_7.zip">Final Fantasy VII</option>
+                          <option value="files/Final_Fantasy_8.zip">Final Fantasy VIII</option>
+                          <option value="files/Final_Fantasy_9.zip">Final Fantasy XI</option>
+                          <option value="files/Final_Fantasy_10.zip">Final Fantasy X</option>
+                          <option value="files/Final_Fantasy_11.zip">Final Fantasy XI</option>
+                          <option value="files/Legend_of_Mana.zip">Legend of Mana</option>
+                          <option value="files/Silent_Hill.zip">Silent Hill</option>
                           <option value="files/Star_Ocean_the_second_story.zip">
                             Star Ocean the Second Story
                           </option>
-                          <option value="files/Valkyrie_Profile.zip">
-                            Valkyrie Profile
-                          </option>
+                          <option value="files/Valkyrie_Profile.zip">Valkyrie Profile</option>
                         </optgroup>
                         <optgroup label="PC">
-                          <option value="files/A-Train.zip">
-                            A-Train (PC98 / MacOS)
-                          </option>
+                          <option value="files/A-Train.zip">A-Train (PC98 / MacOS)</option>
                           <option value="files/Lemmings.zip">
                             Lemmings Soundtrack (Amiga / DOS / MacOS / PC98)
                           </option>
-                          <option value="files/Marathon1.zip">
-                            Marathon Soundtrack (MacOS)
-                          </option>
+                          <option value="files/Marathon1.zip">Marathon Soundtrack (MacOS)</option>
                           <option value="files/SimCity2000.zip">
                             SimCity 2000 Soundtrack (DOS / MacOS)
                           </option>
                           <option value="files/UO_MIDI_Music.zip">
                             Ultima Online Soundtrack (Windows)
                           </option>
-                          <option value="files/sor.zip">
-                            Sorcerian (PC98)
-                          </option>
+                          <option value="files/sor.zip">Sorcerian (PC98)</option>
                         </optgroup>
                         <optgroup label="MegaDrive / Saturn / Dreamcast">
                           <option value="files/Outrun.zip">Outrun</option>
-                          <option value="files/PSO.zip">
-                            Phantasy Star Online
-                          </option>
-                          <option value="files/Sonic_the_Hedgehog.zip">
-                            Sonic the Hedgehog
-                          </option>
+                          <option value="files/PSO.zip">Phantasy Star Online</option>
+                          <option value="files/Sonic_the_Hedgehog.zip">Sonic the Hedgehog</option>
                         </optgroup>
-                        <option disabled="disabled">
-                          ------------------------------
-                        </option>
-                        <option value="files/YMO.zip">
-                          Yellow Magic Orchestra
-                        </option>
+                        <option disabled="disabled">------------------------------</option>
+                        <option value="files/YMO.zip">Yellow Magic Orchestra</option>
                       </select>
                     </div>
                   </div>
@@ -639,9 +516,9 @@
                         <i class="bi bi-file-earmark-music"></i>
                       </span>
                       <input
-                        type="text"
-                        class="form-control"
                         id="music_title"
+                        class="form-control"
+                        type="text"
                         readonly="readonly"
                       />
                     </div>
@@ -652,12 +529,7 @@
                       <span class="input-group-text">
                         <i class="bi bi-c-circle"></i>
                       </span>
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="copyright"
-                        readonly="readonly"
-                      />
+                      <input id="copyright" class="form-control" type="text" readonly="readonly" />
                     </div>
                   </div>
                   <div class="col-12 mb-2">
@@ -666,26 +538,21 @@
                       <span class="input-group-text">
                         <i class="bi bi-body-text"></i>
                       </span>
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="text_event"
-                        readonly="readonly"
-                      />
+                      <input id="text_event" class="form-control" type="text" readonly="readonly" />
                     </div>
                   </div>
                   <div class="col-12">
                     <div class="form-label">Lyrics (karaoke)</div>
                     <div class="d-flex justify-content-center">
-                      <pre class="tertiary-bg rounded" id="lyrics"></pre>
+                      <pre id="lyrics" class="tertiary-bg rounded"></pre>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div
-                class="tab-pane fade"
                 id="option-tab-content"
+                class="tab-pane fade"
                 role="tabpanel"
                 aria-labelledby="option-tab"
               >
@@ -693,22 +560,14 @@
                   <!-- Loop setting -->
                   <div class="col-md-5 col-xs-12">
                     <div class="form-check form-switch">
-                      <input
-                        type="checkbox"
-                        class="form-check-input"
-                        id="random"
-                      />
+                      <input id="random" class="form-check-input" type="checkbox" />
                       <label class="form-check-label" for="random">
                         <i class="bi bi-shuffle"></i>
                         Random
                       </label>
                     </div>
                     <div class="form-check form-switch">
-                      <input
-                        type="checkbox"
-                        class="form-check-input"
-                        id="playerloop"
-                      />
+                      <input id="playerloop" class="form-check-input" type="checkbox" />
                       <label class="form-check-label" for="playerloop">
                         <i class="bi bi-arrow-repeat"></i>
                         Loop
@@ -716,61 +575,41 @@
                     </div>
                     <hr />
                     <div class="form-check form-switch">
-                      <input
-                        type="checkbox"
-                        class="form-check-input"
-                        id="cc111loop"
-                      />
-                      <label class="form-check-label" for="cc111loop">
-                        CC#111 Loop
-                      </label>
+                      <input id="cc111loop" class="form-check-input" type="checkbox" />
+                      <label class="form-check-label" for="cc111loop"> CC#111 Loop </label>
                     </div>
                     <div class="form-check form-switch">
-                      <input
-                        type="checkbox"
-                        class="form-check-input"
-                        id="falcomloop"
-                      />
+                      <input id="falcomloop" class="form-check-input" type="checkbox" />
                       <label class="form-check-label" for="falcomloop">
                         Marker A-B (Ys2 Eternal)
                       </label>
                     </div>
                     <div class="form-check form-switch">
-                      <input
-                        type="checkbox"
-                        class="form-check-input"
-                        id="mfi"
-                      />
+                      <input id="mfi" class="form-check-input" type="checkbox" />
                       <label class="form-check-label" for="mfi">MFi Loop</label>
                     </div>
                   </div>
                   <!-- Tempo and volume -->
                   <div class="col-md-7 col-xs-12">
                     <div>
-                      <label for="tempo" class="form-label">
+                      <label class="form-label" for="tempo">
                         Tempo: x
-                        <span id="tempo_value" class="badge bg-secondary">
-                          1.0
-                        </span>
+                        <span id="tempo_value" class="badge bg-secondary"> 1.0 </span>
                       </label>
                       <div class="d-flex">
                         <div><i class="bi bi-clock"></i></div>
                         <input
                           id="tempo"
-                          type="range"
                           class="form-range ml-1"
+                          type="range"
+                          value="1.0"
                           min="0.1"
                           max="10.0"
                           step="0.1"
-                          value="1.0"
                         />
                       </div>
                       <hr />
-                      <button
-                        type="button"
-                        class="btn btn-outline-dark btn-sm"
-                        id="reset"
-                      >
+                      <button id="reset" class="btn btn-outline-dark btn-sm" type="button">
                         <i class="bi bi-eject"></i>
                         Send GM Reset
                       </button>
@@ -791,14 +630,8 @@
                   <span class="input-group-text">
                     <i class="bi bi-soundwave"></i>
                   </span>
-                  <select
-                    id="synth"
-                    class="form-select"
-                    aria-describedby="wmlHelp"
-                  >
-                    <option
-                      value="https://logue.dev/sf2synth.js/?url=Yamaha+XG+Sound+Set.sf2"
-                    >
+                  <select id="synth" class="form-select" aria-describedby="wmlHelp">
+                    <option value="https://logue.dev/sf2synth.js/?url=Yamaha+XG+Sound+Set.sf2">
                       Yamaha XG Sound Set.sf2
                     </option>
                     <option
@@ -817,14 +650,8 @@
                     >
                       Yamaha XG Sound Set.sf2 (Disable Keyboard)
                     </option>
-                    <option
-                      value="https://logue.dev/sf2synth.js/?url=A320U.sf2"
-                    >
-                      A320U.sf2
-                    </option>
-                    <option
-                      value="https://logue.dev/sf2synth.js/?url=A320U.sf2.sf2&amp;ui=false"
-                    >
+                    <option value="https://logue.dev/sf2synth.js/?url=A320U.sf2">A320U.sf2</option>
+                    <option value="https://logue.dev/sf2synth.js/?url=A320U.sf2.sf2&amp;ui=false">
                       A320U.sf2 (Disable Keyboard)
                     </option>
                     <option value="https://logue.dev/Wml2WebMidiApi/wml.html">
@@ -833,30 +660,18 @@
                     <option value="https://logue.dev/MabiMmlEmu/wml.html">
                       Mabinogi MML (MSXSpirit.sf2)
                     </option>
-                    <option
-                      value="https://logue.dev/MabiMmlEmu/wml.html?ui=false"
-                    >
+                    <option value="https://logue.dev/MabiMmlEmu/wml.html?ui=false">
                       Mabinogi MML (MSXSpirit.sf2) (Disable Keyboard)
                     </option>
-                    <option disabled="disabled">
-                      ------------------------------
-                    </option>
-                    <option
-                      value="https://www.g200kg.com/webmidilink/gmplayer/"
-                    >
-                      GMPlayer
-                    </option>
-                    <option value="https://aikelab.net/websynth/">
-                      aike : WebAudioSynth
-                    </option>
+                    <option disabled="disabled">------------------------------</option>
+                    <option value="https://www.g200kg.com/webmidilink/gmplayer/">GMPlayer</option>
+                    <option value="https://aikelab.net/websynth/">aike : WebAudioSynth</option>
                     <!--option value="https://script-synthesizer.herokuapp.com/">
                       mohayonao : timbre.js
                     </option-->
                     <!--option value="//beatonica.com/">aike : Beatonica</option-->
                     <!--option value="https://www.g200kg.com/en/docs/webmidilink/webbeeper.html">g200kg : WebBeeper</option-->
-                    <option value="https://aikelab.net/bitmaker/">
-                      aike : Bitmaker
-                    </option>
+                    <option value="https://aikelab.net/bitmaker/">aike : Bitmaker</option>
                   </select>
                 </div>
                 <div id="wmlHelp" class="form-text">
@@ -870,7 +685,7 @@
               </div>
             </div>
           </div>
-          <div class="card-body p-0" id="wml"></div>
+          <div id="wml" class="card-body p-0"></div>
         </section>
       </div>
     </main>

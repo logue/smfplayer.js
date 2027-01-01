@@ -1,12 +1,8 @@
 import type ParserInterface from '@/interfaces/ParserInterface';
+
 import { MetaEvent, type MidiEvent, ChannelEvent } from '@/MidiEvent';
 import { SmfParser, MldParser } from '@/parser';
-import {
-  MabiIcco,
-  MakiMabiSequence,
-  MapleStory2Mml,
-  ThreeMacroLanguageEditor,
-} from '@/parser/mml';
+import { MabiIcco, MakiMabiSequence, MapleStory2Mml, ThreeMacroLanguageEditor } from '@/parser/mml';
 
 export interface MergedTrackItem {
   track: number;
@@ -22,12 +18,12 @@ export interface MergedTrackItem {
  * @license   MIT
  */
 export default class Sequencer {
-  tempo: number = 500000;
+  tempo = 500_000;
   webMidiLink: HTMLIFrameElement | Worker | null = null;
-  resume: number = 0;
-  pause: boolean = true;
-  ready: boolean = false;
-  position: number = 0;
+  resume = 0;
+  pause = true;
+  ready = false;
+  position = 0;
 
   track: MergedTrackItem[];
   timer: number;
@@ -56,7 +52,7 @@ export default class Sequencer {
   /** Falcomループ（A-B）の開始位置 */
   private falcomMark: number | null = null;
   /** MFiループの開始位置と残り回数（キーはループID） */
-  private readonly mfiMarks = new Map<number, { pos: number; count: number }>();
+  private readonly mfiMarks: Map<number, { pos: number; count: number }> = new Map();
 
   constructor(target = '#wml', targetOrigin = '*') {
     this.track = [];
@@ -64,16 +60,16 @@ export default class Sequencer {
     this.sequence = {
       timeDivision: 96,
       numberOfTracks: 0,
-      tempo: 500000,
+      tempo: 500_000,
       tracks: [],
-      plainTracks: [],
+      plainTracks: []
     };
     this.enableCC111Loop = false;
     this.enableFalcomLoop = false;
     this.enableMFiLoop = false;
     this.enableLoop = false;
     this.tempoRate = 1;
-    this.masterVolume = 16383;
+    this.masterVolume = 16_383;
     this.textEvent = '';
     this.sequenceName = '';
     this.copyright = '';
@@ -82,7 +78,7 @@ export default class Sequencer {
     this.time = 0;
     this.timeTotal = 0;
     this.loaded = 0;
-    this.window = window;
+    this.window = globalThis.window;
     this.target = this.window.document.querySelector(target);
     this.targetOrigin = targetOrigin;
     this.decoder = new TextDecoder('UTF-8');
@@ -114,9 +110,9 @@ export default class Sequencer {
   /** 全チャンネルの発音を止める */
   private silence(): void {
     if (!(this.webMidiLink instanceof HTMLIFrameElement)) return;
-    for (let i = 0; i < 16; ++i) {
+    for (let index = 0; index < 16; ++index) {
       this.webMidiLink.contentWindow?.postMessage(
-        'midi,b' + i.toString(16) + ',78,0',
+        'midi,b' + index.toString(16) + ',78,0',
         this.targetOrigin
       );
     }
@@ -124,9 +120,7 @@ export default class Sequencer {
 
   /** テキスト系メタイベントの内容を文字列にする */
   private decodeText(event: MidiEvent): string {
-    return this.decoder.decode(
-      Uint8Array.from(event.data[0] as ArrayLike<number>)
-    );
+    return this.decoder.decode(Uint8Array.from(event.data[0] as ArrayLike<number>));
   }
 
   /**
@@ -180,9 +174,9 @@ export default class Sequencer {
     this.sequence = {
       timeDivision: 96,
       numberOfTracks: 0,
-      tempo: 500000,
+      tempo: 500_000,
       tracks: [],
-      plainTracks: [],
+      plainTracks: []
     };
     this.sequenceName = '';
     this.copyright = '';
@@ -200,24 +194,22 @@ export default class Sequencer {
     } else {
       this.window.addEventListener(
         'message',
-        ev => {
-          const msgEvent = ev;
-          if (this.targetOrigin !== '*' && ev.origin !== this.targetOrigin) {
-            throw new Error(
-              `[smfplayer.js] Cross origin ${msgEvent.origin} is refused.`
-            );
+        event_ => {
+          const messageEvent = event_;
+          if (this.targetOrigin !== '*' && event_.origin !== this.targetOrigin) {
+            throw new Error(`[smfplayer.js] Cross origin ${messageEvent.origin} is refused.`);
           }
-          if (msgEvent.data === 'link,ready') {
+          if (messageEvent.data === 'link,ready') {
             this.sendInitMessage();
           }
         },
-        false
+        { capture: false }
       );
     }
   }
 
   initSequence(): void {
-    this.tempo = 500000;
+    this.tempo = 500_000;
     this.position = 0;
     this.cc111Mark = null;
     this.falcomMark = null;
@@ -232,38 +224,29 @@ export default class Sequencer {
     }
 
     if (this.ready) {
-      if (this.track) {
-        this.length = this.track.length;
-        if (Array.isArray(this.track) && this.position >= this.length) {
-          this.position = 0;
-        }
-        this.playSequence();
-      } else {
-        console.warn('Midi file is not loaded.');
+      this.length = this.track.length;
+      if (this.position >= this.length) {
+        this.position = 0;
       }
+      this.playSequence();
     } else {
       this.window.addEventListener(
         'message',
-        ev => {
-          const msgEvent = ev;
-          if (
-            this.targetOrigin !== '*' &&
-            msgEvent.origin !== this.targetOrigin
-          ) {
-            throw new Error(
-              `[smfplayer.js] Cross origin ${msgEvent.origin} is refused.`
-            );
+        event_ => {
+          const messageEvent = event_;
+          if (this.targetOrigin !== '*' && messageEvent.origin !== this.targetOrigin) {
+            throw new Error(`[smfplayer.js] Cross origin ${messageEvent.origin} is refused.`);
           }
-          if (msgEvent.data === 'link,ready') {
+          if (messageEvent.data === 'link,ready') {
             this.ready = true;
             if (this.webMidiLink instanceof HTMLIFrameElement) {
               // contentWindow.document is only accessible for same-origin
               // iframes; cross-origin WebMidiLink synths (the common case)
               // throw a SecurityError here, so guard the access.
               try {
-                this.webMidiLink.style.height =
-                  (this.webMidiLink.contentWindow?.document.body.scrollHeight ??
-                    0) + 'px';
+                this.webMidiLink.style.height = `${
+                  this.webMidiLink.contentWindow?.document.body.scrollHeight ?? 0
+                }px`;
               } catch {
                 // Cross-origin iframe: height can't be read, ignore.
               }
@@ -271,7 +254,7 @@ export default class Sequencer {
             this.playSequence();
           }
         },
-        false
+        { capture: false }
       );
     }
   }
@@ -279,10 +262,7 @@ export default class Sequencer {
   onSequenceEnd(): void {
     this.pause = true;
     if (this.webMidiLink instanceof HTMLIFrameElement) {
-      this.webMidiLink.contentWindow?.postMessage(
-        'endoftrack',
-        this.targetOrigin
-      );
+      this.webMidiLink.contentWindow?.postMessage('endoftrack', this.targetOrigin);
     }
   }
 
@@ -291,33 +271,31 @@ export default class Sequencer {
     const win = this.webMidiLink.contentWindow;
     if (!win) return;
 
-    for (let i = 0; i < 16; ++i) {
-      win.postMessage('midi,b' + i.toString(16) + ',128,0', this.targetOrigin);
-      win.postMessage('midi,b' + i.toString(16) + ',07,64', this.targetOrigin);
-      win.postMessage('midi,b' + i.toString(16) + ',0a,40', this.targetOrigin);
-      win.postMessage('midi,e' + i.toString(16) + ',00,40', this.targetOrigin);
-      win.postMessage('midi,b' + i.toString(16) + ',64,00', this.targetOrigin);
-      win.postMessage('midi,b' + i.toString(16) + ',65,00', this.targetOrigin);
-      win.postMessage('midi,b' + i.toString(16) + ',06,02', this.targetOrigin);
-      win.postMessage('midi,b' + i.toString(16) + ',26,00', this.targetOrigin);
+    for (let index = 0; index < 16; ++index) {
+      win.postMessage('midi,b' + index.toString(16) + ',128,0', this.targetOrigin);
+      win.postMessage('midi,b' + index.toString(16) + ',07,64', this.targetOrigin);
+      win.postMessage('midi,b' + index.toString(16) + ',0a,40', this.targetOrigin);
+      win.postMessage('midi,e' + index.toString(16) + ',00,40', this.targetOrigin);
+      win.postMessage('midi,b' + index.toString(16) + ',64,00', this.targetOrigin);
+      win.postMessage('midi,b' + index.toString(16) + ',65,00', this.targetOrigin);
+      win.postMessage('midi,b' + index.toString(16) + ',06,02', this.targetOrigin);
+      win.postMessage('midi,b' + index.toString(16) + ',26,00', this.targetOrigin);
     }
     this.sendGmReset();
   }
 
-  setWebMidiLink(
-    port: string | Worker = import.meta.env.VITE_WML_URL || './wml.html'
-  ): void {
-    const process = (ev: Event): void => {
-      const msgEvent = ev as MessageEvent;
-      if (typeof msgEvent.data === 'string') {
-        const msg = msgEvent.data.split(',');
-        if (msg[0] === 'link') {
-          if (msg[1] === 'ready') {
+  setWebMidiLink(port: string | Worker = import.meta.env.VITE_WML_URL ?? './wml.html'): void {
+    const process = (event_: Event): void => {
+      const messageEvent = event_ as MessageEvent;
+      if (typeof messageEvent.data === 'string') {
+        const message = messageEvent.data.split(',');
+        if (message[0] === 'link') {
+          if (message[1] === 'ready') {
             this.ready = true;
             this.loaded = 100;
             this.setMasterVolume(this.masterVolume);
-          } else if (msg[1] === 'progress') {
-            this.loaded = Math.round((Number(msg[2]) / Number(msg[3])) * 10000);
+          } else if (message[1] === 'progress') {
+            this.loaded = Math.round((Number(message[2]) / Number(message[3])) * 10_000);
           }
         }
       }
@@ -328,10 +306,10 @@ export default class Sequencer {
         try {
           this.sendAllSoundOff();
           this.sendGmReset();
-        } catch (e) {
-          console.warn('Failed to cleanup previous synth:', e);
+        } catch (error) {
+          console.warn('Failed to cleanup previous synth:', error);
         }
-        this.webMidiLink?.remove();
+        this.webMidiLink.remove();
         this.webMidiLink = null;
       }
 
@@ -345,8 +323,8 @@ export default class Sequencer {
       iframe.allow = 'autoplay';
       iframe.className = 'wml';
 
-      this.target?.appendChild(iframe);
-      this.window.addEventListener('message', process, false);
+      this.target?.append(iframe);
+      this.window.addEventListener('message', process, { capture: false });
 
       const resizeHeight = (): void => {
         if (this.webMidiLink instanceof HTMLIFrameElement) {
@@ -354,16 +332,16 @@ export default class Sequencer {
           // iframes; cross-origin WebMidiLink synths (the common case)
           // throw a SecurityError here, so guard the access.
           try {
-            iframe.style.height =
-              (this.webMidiLink.contentWindow?.document.body.scrollHeight ??
-                0) + 'px';
+            iframe.style.height = `${
+              this.webMidiLink.contentWindow?.document.body.scrollHeight ?? 0
+            }px`;
           } catch {
             // Cross-origin iframe: height can't be read, ignore.
           }
         }
       };
 
-      this.window.addEventListener('load', resizeHeight, false);
+      this.window.addEventListener('load', resizeHeight, { capture: false });
 
       let timer = 0;
       this.window.addEventListener(
@@ -372,12 +350,12 @@ export default class Sequencer {
           if (timer > 0) clearTimeout(timer);
           timer = this.window.setTimeout(resizeHeight, 100);
         },
-        false
+        { capture: false }
       );
       this.webMidiLink = iframe;
     } else {
       // Worker Mode
-      port.addEventListener('message', process, false);
+      port.addEventListener('message', process, { capture: false });
       this.webMidiLink = port;
     }
   }
@@ -390,7 +368,7 @@ export default class Sequencer {
         [
           ('0' + (volume & 0x7f).toString(16)).slice(-2),
           ('0' + ((volume >> 7) & 0x7f).toString(16)).slice(-2),
-          '7f',
+          '7f'
         ].join(','),
       this.targetOrigin
     );
@@ -401,15 +379,18 @@ export default class Sequencer {
   }
 
   playSequence(): void {
-    const timeDivision = this.sequence?.timeDivision ?? 96;
-    const mergedTrack = this.track ?? [];
-    const webMidiLink = (this.webMidiLink as HTMLIFrameElement).contentWindow!;
-    let pos = this.position ?? 0;
+    const timeDivision = this.sequence.timeDivision;
+    const mergedTrack = this.track;
+    const webMidiLink = (this.webMidiLink as HTMLIFrameElement | null)?.contentWindow;
+    if (!webMidiLink) {
+      throw new Error('[smfplayer.js] WebMidiLink not found');
+    }
+    let pos = this.position;
 
     const update = (): void => {
       const time = mergedTrack[pos].time;
       const length = mergedTrack.length;
-      let procTime = window.performance.now();
+      let procTime = globalThis.performance.now();
 
       if (this.pause) {
         this.resume = procTime - this.resume;
@@ -454,10 +435,7 @@ export default class Sequencer {
           this.cc111Mark = pos;
         }
 
-        webMidiLink.postMessage(
-          mergedTrack[pos++].webMidiLink,
-          this.targetOrigin
-        );
+        webMidiLink.postMessage(mergedTrack[pos++].webMidiLink, this.targetOrigin);
       } while (pos < length && mergedTrack[pos].time === time);
 
       this.position = pos;
@@ -544,50 +522,39 @@ export default class Sequencer {
     const tracks = midi.tracks;
     const plainTracks = midi.plainTracks;
 
-    for (let i = 0; i < tracks.length; ++i) {
-      const track = tracks[i];
-      for (let j = 0; j < track.length; ++j) {
-        if (track[j] instanceof MetaEvent && track[j].data) {
-          if (i === 0 && track[j].subType === 'SequenceTrackName') {
+    for (let index = 0; index < tracks.length; ++index) {
+      const track = tracks[index];
+      for (let index_ = 0; index_ < track.length; ++index_) {
+        if (track[index_] instanceof MetaEvent) {
+          if (index === 0 && track[index_].subType === 'SequenceTrackName') {
             this.sequenceName = this.decoder.decode(
-              Uint8Array.from(track[j].data[0] as ArrayLike<number>)
+              Uint8Array.from(track[index_].data[0] as ArrayLike<number>)
             );
-          } else if (track[j].subType === 'CopyrightNotice') {
+          } else if (track[index_].subType === 'CopyrightNotice') {
             this.copyright = this.decoder.decode(
-              Uint8Array.from(track[j].data[0] as ArrayLike<number>)
+              Uint8Array.from(track[index_].data[0] as ArrayLike<number>)
             );
           }
         }
 
         mergedTrack.push({
-          track: i,
-          eventId: j,
-          time: track[j].time,
-          event: track[j],
+          track: index,
+          eventId: index_,
+          time: track[index_].time,
+          event: track[index_],
           webMidiLink:
-            'midi,' +
-            Array.from(plainTracks[i][j], byte => byte.toString(16)).join(','),
+            'midi,' + Array.from(plainTracks[index][index_], byte => byte.toString(16)).join(',')
         });
       }
     }
 
-    mergedTrack.sort((a, b) =>
-      a.time > b.time
-        ? 1
-        : a.time < b.time
-          ? -1
-          : a.track > b.track
-            ? 1
-            : a.track < b.track
-              ? -1
-              : a.eventId > b.eventId
-                ? 1
-                : a.eventId < b.eventId
-                  ? -1
-                  : 0
-    );
+    mergedTrack.sort((a, b) => a.time - b.time || a.track - b.track || a.eventId - b.eventId);
 
-    this.timeTotal = mergedTrack[mergedTrack.length - 1].time;
+    const lastItem = mergedTrack.at(-1);
+    if (!lastItem) {
+      throw new Error('[smfplayer.js] The file has no events');
+    }
+    this.timeTotal = lastItem.time;
     this.sequence = midi;
   }
 
@@ -629,41 +596,32 @@ export default class Sequencer {
 
   sendAllSoundOff(): void {
     if (!(this.webMidiLink instanceof HTMLIFrameElement)) return;
-    this.webMidiLink.contentWindow?.postMessage(
-      'midi,b0,78,0',
-      this.targetOrigin
-    );
+    this.webMidiLink.contentWindow?.postMessage('midi,b0,78,0', this.targetOrigin);
   }
 
   sendRawMidiMessage(message: string): void {
     console.log(message);
     if (!(this.webMidiLink instanceof HTMLIFrameElement)) return;
-    this.webMidiLink.contentWindow?.postMessage(
-      'midi,' + message,
-      this.targetOrigin
-    );
+    this.webMidiLink.contentWindow?.postMessage('midi,' + message, this.targetOrigin);
   }
 
   getTempo(): number {
-    return Math.floor(60 / (this.tempo / 1000000));
+    return Math.floor(60 / (this.tempo / 1_000_000));
   }
 
   private tick2time(tick: number): string {
-    const s = this.tempo / 1000000;
+    const s = this.tempo / 1_000_000;
     const div = s / this.sequence.timeDivision;
     const seconds = Number.parseInt(String(tick * div));
     const divisorForMinutes = seconds % 3600;
     const divisorForSeconds = divisorForMinutes % 60;
 
-    return (
-      Math.floor(seconds / 3600) +
-      ':' +
-      Math.floor(divisorForMinutes / 60)
-        .toString()
-        .padStart(2, '0') +
-      ':' +
-      Math.ceil(divisorForSeconds).toString().padStart(2, '0')
-    );
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(divisorForMinutes / 60);
+
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(
+      Math.ceil(divisorForSeconds)
+    ).padStart(2, '0')}`;
   }
 
   getTime(): string {

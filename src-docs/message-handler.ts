@@ -1,9 +1,9 @@
-import type Player from '@/Sequencer';
-
 import { getElement, getInput, getSelect } from './dom';
+import { UIManager } from './ui-manager';
+
 import type { FileManager } from './file-manager';
 import type { AppState } from './state';
-import { UIManager } from './ui-manager';
+import type Player from '@/Sequencer';
 
 /**
  * Message Handler for window.postMessage
@@ -20,7 +20,9 @@ export class MessageHandler {
   }
 
   initialize(): void {
-    window.onmessage = e => this.handleMessage(e.data);
+    globalThis.addEventListener('message', event => {
+      this.handleMessage(event.data);
+    });
   }
 
   private handleMessage(event: unknown): void {
@@ -42,10 +44,7 @@ export class MessageHandler {
     }
   }
 
-  private handleEndOfTrack(
-    select: HTMLSelectElement,
-    playButton: HTMLElement
-  ): void {
+  private handleEndOfTrack(select: HTMLSelectElement, playButton: HTMLElement): void {
     this.player.stop();
 
     playButton.innerHTML = '<em class="bi bi-play-fill"></em>';
@@ -74,9 +73,7 @@ export class MessageHandler {
     if (select.selectedIndex === 0) return;
 
     select.selectedIndex =
-      select.selectedIndex === select.options.length - 1
-        ? 0
-        : select.selectedIndex + 1;
+      select.selectedIndex === select.options.length - 1 ? 0 : select.selectedIndex + 1;
 
     void this.fileManager.handleSelect();
   }

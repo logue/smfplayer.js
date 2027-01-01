@@ -1,5 +1,5 @@
 /** URLハッシュで指定されたパラメータ */
-export interface AppParams {
+export interface AppParameters {
   zip?: string;
   file?: string;
 }

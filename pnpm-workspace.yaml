@@ -12,3 +12,5 @@ minimumReleaseAge: 0
 permissions:
   rstack:
     skills: true
+  taze:
+    skills: true

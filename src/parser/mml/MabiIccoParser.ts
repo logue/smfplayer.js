@@ -1,12 +1,7 @@
-import {
-  MetaEvent,
-  ChannelEvent,
-  SystemExclusiveEvent,
-  MidiEvent,
-} from '@/MidiEvent';
-import PSGConverter from '@/PSGConverter';
-
 import MakiMabiSequence from './MakiMabiSequenceParser';
+
+import { MetaEvent, ChannelEvent, SystemExclusiveEvent, MidiEvent } from '@/MidiEvent';
+import PSGConverter from '@/PSGConverter';
 
 /**
  * @classdesc MabiIcco MML File Parser
@@ -21,18 +16,12 @@ export interface MabiIccoTrack {
   name: string;
   program: number;
   songProgram: number;
-  panpot: number;
-  [key: string]: string | number;
+  panpot?: number;
+  [key: string]: string | number | undefined;
 }
 
 export default class MabiIcco extends MakiMabiSequence {
-  static readonly multipleKeys = [
-    'mml-track',
-    'name',
-    'program',
-    'songProgram',
-    'panpot',
-  ];
+  static readonly multipleKeys = ['mml-track', 'name', 'program', 'songProgram', 'panpot'];
 
   mmiLines: string[] = [];
   mmiTracks: MabiIccoTrack[] = [];
@@ -44,15 +33,15 @@ export default class MabiIcco extends MakiMabiSequence {
   }
 
   protected parseHeader(): void {
-    const ret: Record<string, unknown> & { track: MabiIccoTrack[] } = {
-      track: [],
+    const returnValue: Record<string, unknown> & { track: MabiIccoTrack[] } = {
+      track: []
     };
     let trackNo = -1;
 
     const lines = this.mmiLines;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (i === 0 && line !== '[mml-score]') {
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index].trim();
+      if (index === 0 && line !== '[mml-score]') {
         throw new Error('Not MabiIcco File.');
       }
       const [key, value] = line.split('=');
@@ -60,57 +49,42 @@ export default class MabiIcco extends MakiMabiSequence {
       if (MabiIcco.multipleKeys.includes(key)) {
         if (key === 'mml-track') {
           trackNo++;
-          ret.track[trackNo] = {} as MabiIccoTrack;
-          ret.track[trackNo].mml = value;
+          returnValue.track[trackNo] = {} as MabiIccoTrack;
+          returnValue.track[trackNo].mml = value;
         } else {
-          (ret.track[trackNo] as Record<string, unknown>)[key] =
+          (returnValue.track[trackNo] as Record<string, unknown>)[key] =
             key === 'name' ? value : Number(value) || 0;
         }
       } else {
-        ret[key] = value;
+        returnValue[key] = value;
       }
     }
 
-    this.title = (ret.title as string) ?? '';
-    this.author = (ret.author as string) ?? '';
+    this.title = (returnValue.title as string | undefined) ?? '';
+    this.author = (returnValue.author as string | undefined) ?? '';
     // 「Tick位置T テンポ」の形式。未指定時は120とする
-    const mmiTempo = ((ret.tempo as string) ?? '').split('T');
+    const mmiTempo = ((returnValue.tempo as string | undefined) ?? '').split('T');
     this.timeDivision = 96;
     this.tempo = Number.parseInt(mmiTempo[1]) || 120;
-    const timeSig = ((ret.time as string) ?? '4/4').split('/');
+    const timeSig = ((returnValue.time as string | undefined) ?? '4/4').split('/');
 
     const headerTrack: MidiEvent[] = [];
     headerTrack.push(
-      new SystemExclusiveEvent(
-        'SystemExclusive',
-        0,
-        0,
-        [0x7e, 0x7f, 0x09, 0x01]
-      )
-    );
-    headerTrack.push(
-      new MetaEvent('SequenceTrackName', 0, 0, [
-        this.encoder.encode(this.title),
-      ])
-    );
-    headerTrack.push(
-      new MetaEvent('CopyrightNotice', 0, 0, [this.encoder.encode(this.author)])
-    );
-    headerTrack.push(
+      new SystemExclusiveEvent('SystemExclusive', 0, 0, [0x7e, 0x7f, 0x09, 0x01]),
+      new MetaEvent('SequenceTrackName', 0, 0, [this.encoder.encode(this.title)]),
+      new MetaEvent('CopyrightNotice', 0, 0, [this.encoder.encode(this.author)]),
       new MetaEvent('TimeSignature', 0, 0, [
         Number.parseInt(timeSig[0]) || 4,
         Number.parseInt(timeSig[1]) || 4,
         0,
-        0,
-      ])
+        0
+      ]),
+      new MetaEvent('SetTempo', 0, 0, [Math.floor(60_000_000 / this.tempo)]),
+      new MetaEvent('EndOfTrack', 0, 0)
     );
-    headerTrack.push(
-      new MetaEvent('SetTempo', 0, 0, [Math.floor(60000000 / this.tempo)])
-    );
-    headerTrack.push(new MetaEvent('EndOfTrack', 0, 0));
     this.tracks.push(headerTrack);
 
-    this.mmiTracks = ret.track;
+    this.mmiTracks = returnValue.track;
   }
 
   protected parseTracks(): void {
@@ -122,28 +96,19 @@ export default class MabiIcco extends MakiMabiSequence {
       if (!mmlMatch) continue;
 
       const mmls = mmlMatch[0].split(',');
-      let track: MidiEvent[] = [];
+      const track: MidiEvent[] = [];
 
       track.push(
-        new MetaEvent('InstrumentName', 0, 48, [
-          this.encoder.encode(current.name),
-        ])
+        new MetaEvent('InstrumentName', 0, 48, [this.encoder.encode(current.name)]),
+        new ChannelEvent('ProgramChange', 0, 96, ch, current.program)
       );
-      track.push(new ChannelEvent('ProgramChange', 0, 96, ch, current.program));
       if (current.songProgram !== -1) {
-        track.push(
-          new ChannelEvent('ProgramChange', 0, 112, 15, current.songProgram)
-        );
+        track.push(new ChannelEvent('ProgramChange', 0, 112, 15, current.songProgram));
       }
-      track.push(
-        new ChannelEvent('ControlChange', 0, 154, ch, 10, current.panpot ?? 64)
-      );
+      track.push(new ChannelEvent('ControlChange', 0, 154, ch, 10, current.panpot ?? 64));
 
       for (let chord = 0; chord < current.mml.length; chord++) {
-        let currentCh = ch;
-        if (chord === 3 && current.songProgram !== -1) {
-          currentCh = 15;
-        }
+        const currentCh = chord === 3 && current.songProgram !== -1 ? 15 : ch;
         if (!mmls[chord]) continue;
 
         const mml2Midi = new PSGConverter({
@@ -151,9 +116,9 @@ export default class MabiIcco extends MakiMabiSequence {
           channel: currentCh,
           timeOffset: 386,
           mml: mmls[chord],
-          ignoreTempo: currentCh === 1,
+          ignoreTempo: currentCh === 1
         });
-        track = track.concat(mml2Midi.events);
+        track.push(...mml2Midi.events);
         endTimes.push(mml2Midi.endTime);
       }
 

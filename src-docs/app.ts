@@ -1,41 +1,37 @@
-import type Player from '@/Sequencer';
-
 import { CONSTANTS } from './constants';
 import { getInput, getSelect } from './dom';
 import { FileManager } from './file-manager';
 import { MessageHandler } from './message-handler';
 import { PlayerController } from './player-controller';
 import { ProgressMonitor } from './progress-monitor';
-import type { AppParams, AppState } from './state';
 import { ThemeManager } from './theme-manager';
 import { UIManager } from './ui-manager';
+
+import type { AppParameters, AppState } from './state';
+import type Player from '@/Sequencer';
 
 /**
  * Main Application
  */
-export class Application {
+export class App {
   private readonly player: Player;
   private readonly appState: AppState;
-  private readonly params: AppParams;
+  private readonly params: AppParameters;
   private readonly fileManager: FileManager;
   private readonly playerController: PlayerController;
   private readonly progressMonitor: ProgressMonitor;
   private readonly messageHandler: MessageHandler;
   private readonly themeManager: ThemeManager;
 
-  constructor(player: Player, appState: AppState, params: AppParams) {
+  constructor(player: Player, appState: AppState, parameters: AppParameters) {
     this.player = player;
     this.appState = appState;
-    this.params = params;
+    this.params = parameters;
 
-    this.fileManager = new FileManager(player, appState, params);
+    this.fileManager = new FileManager(player, appState, parameters);
     this.playerController = new PlayerController(player, this.fileManager);
     this.progressMonitor = new ProgressMonitor(player, appState);
-    this.messageHandler = new MessageHandler(
-      player,
-      this.fileManager,
-      appState
-    );
+    this.messageHandler = new MessageHandler(player, this.fileManager, appState);
     this.themeManager = new ThemeManager(player);
   }
 
@@ -45,9 +41,7 @@ export class Application {
     this.player.setMasterVolume(
       Number(getInput('volume').value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
     );
-    this.player.setWebMidiLink(
-      import.meta.env.VITE_WML_URL || 'https://logue.dev/sf2synth.js/'
-    );
+    this.player.setWebMidiLink(import.meta.env.VITE_WML_URL ?? 'https://logue.dev/sf2synth.js/');
 
     // Initialize UI components
     UIManager.initializeTooltips();

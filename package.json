@@ -1,13 +1,7 @@
 {
   "name": "@logue/smfplayer",
-  "description": "smfplayer.js is JavaScript based Standard Midi Player for WebMidiLink based synthesizer.",
-  "type": "module",
   "version": "0.9.0",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/logue/smfplayer.js.git"
-  },
+  "description": "smfplayer.js is JavaScript based Standard Midi Player for WebMidiLink based synthesizer.",
   "keywords": [
     "mabinogi",
     "Maple Story 2",
@@ -22,10 +16,25 @@
     "WebMidiLink",
     "wml"
   ],
+  "homepage": "https://logue.dev/smfplayer.js/",
   "bugs": {
     "url": "https://github.com/logue/smfplayer.js/issues"
   },
-  "homepage": "https://logue.dev/smfplayer.js/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/logue/smfplayer.js.git"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/logue"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/logue"
+    }
+  ],
+  "license": "MIT",
   "author": {
     "name": "Logue",
     "email": "logue@hotmail.co.jp",
@@ -37,35 +46,40 @@
       "url": "https://github.com/gree"
     }
   ],
-  "files": [
-    "dist"
-  ],
-  "main": "dist/smfplayer.umd.js",
-  "module": "dist/smfplayer.es.js",
-  "types": "dist/index.d.ts",
-  "jsdelivr": "dist/smfplayer.iife.js",
-  "unpkg": "dist/smfplayer.iife.js",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/smfplayer.es.js"
     }
   },
-  "engines": {
-    "node": ">=24.13.0"
-  },
-  "packageManager": "pnpm@12.31.0",
+  "main": "dist/smfplayer.umd.js",
+  "jsdelivr": "dist/smfplayer.iife.js",
+  "unpkg": "dist/smfplayer.iife.js",
+  "module": "dist/smfplayer.es.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "dev": "rs dev",
-    "clean": "rimraf .rstack node_modules/.cache",
+    "dev": "rs dev --open",
+    "lint": "run-s 'lint:*' --",
+    "lint:annealer": "anyl --write .",
+    "lint:prettier": "rs fmt .",
+    "lint:rslint": "rs lint . --fix",
+    "analyze": "cross-env RSDOCTOR=true rs lib",
     "build": "rs lib",
-    "build:docs": "rs build",
     "build:clean": "rimraf dist",
-    "typecheck": "tsc --noEmit",
-    "lint": "rs lint --fix",
-    "preview": "rs preview",
+    "build:docs": "rs build",
+    "check": "rs check",
+    "clean": "rimraf dist docs src-docs/public/demo",
+    "clean:hard": "rimraf .rstack/cache .rstack/.rsdoctor demo dist docs node_modules/.tmp node_modules/.cache",
     "prepare": "rs hooks",
-    "check": "rs check"
+    "preview": "rs preview",
+    "skills:check": "pnpm dlx skills@1.11.0 check",
+    "skills:install": "pnpm dlx skills@1.11.0 install --frozen-lockfile",
+    "skills:update": "pnpm dlx skills@1.11.0 update -p",
+    "version": "auto-changelog -p && git add CHANGELOG.md"
   },
   "dependencies": {
     "encoding-japanese": "^2.5.0",
@@ -75,20 +89,30 @@
     "@popperjs/core": "^2.11.8",
     "@rsbuild/plugin-sass": "^2.1.1",
     "@rsbuild/plugin-type-check": "^2.0.0",
+    "@rsdoctor/core": "^2.0.5",
+    "@tsconfig/node-lts": "^26.0.1",
     "@types/bootstrap": "^5.2.11",
     "@types/ini": "^4.1.1",
     "@types/node": "^26.6.12",
     "@types/streamsaver": "^2.0.5",
     "@zip.js/zip.js": "^2.33.0",
+    "annealer": "^0.5.1",
     "bootstrap": "6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.2",
     "buffer": "^6.0.3",
     "dseg": "^0.46.0",
+    "eslint-config-prettier": "^10.3.0",
+    "npm-run-all2": "^9.1.0",
     "query-string": "^10.0.1",
     "rimraf": "^6.1.7",
     "rstack": "^0.11.0",
     "sass-embedded": "^2.3.0",
     "streamsaver": "^2.0.6",
+    "taze": "^21.4.0",
     "typescript": "^7.1.2"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24.13.0"
   }
 }

@@ -2,12 +2,12 @@ import * as zip from '@zip.js/zip.js';
 import { convert } from 'encoding-japanese';
 import { createWriteStream } from 'streamsaver';
 
-import type Player from '@/Sequencer';
-
 import { CONSTANTS, FILE_LOADERS } from './constants';
 import { getElement, getInput, getSelect } from './dom';
-import type { AppParams, AppState } from './state';
 import { UIManager } from './ui-manager';
+
+import type { AppParameters, AppState } from './state';
+import type Player from '@/Sequencer';
 
 /**
  * File Manager
@@ -15,13 +15,13 @@ import { UIManager } from './ui-manager';
 export class FileManager {
   private readonly player: Player;
   private readonly appState: AppState;
-  private readonly params: AppParams;
+  private readonly params: AppParameters;
   private currentZip: zip.ZipReader<Blob> | null = null;
 
-  constructor(player: Player, appState: AppState, params: AppParams) {
+  constructor(player: Player, appState: AppState, parameters: AppParameters) {
     this.player = player;
     this.appState = appState;
-    this.params = params;
+    this.params = parameters;
   }
 
   /**
@@ -29,7 +29,7 @@ export class FileManager {
    */
   private async extract(filename: string): Promise<Uint8Array<ArrayBuffer>> {
     const entries = (await this.currentZip?.getEntries()) ?? [];
-    const entry = entries.find(e => e.filename === filename);
+    const entry = entries.find(item => item.filename === filename);
     if (!entry || entry.directory) {
       throw new Error(`"${filename}" is not found in the archive.`);
     }
@@ -69,8 +69,8 @@ export class FileManager {
 
     this.clearMetadata();
 
-    const ext = (filename.split('.').pop() ?? '').toLowerCase();
-    const loaderMethod = FILE_LOADERS[ext];
+    const extension = (filename.split('.').pop() ?? '').toLowerCase();
+    const loaderMethod = FILE_LOADERS[extension];
 
     if (loaderMethod) {
       try {
@@ -84,8 +84,8 @@ export class FileManager {
         return;
       }
     } else {
-      console.error(`Unsupported file extension: ${ext}`);
-      UIManager.updateInfo(`Error: Unsupported file type "${ext}".`, false);
+      console.error(`Unsupported file extension: ${extension}`);
+      UIManager.updateInfo(`Error: Unsupported file type "${extension}".`, false);
       return;
     }
 
@@ -106,8 +106,8 @@ export class FileManager {
     const progressBar = document.createElement('div');
     progressBar.className = 'progress-bar progress-warning';
 
-    progressOuter.appendChild(progressBar);
-    getElement('info').appendChild(progressOuter);
+    progressOuter.append(progressBar);
+    getElement('info').append(progressOuter);
 
     const reader = new FileReader();
     this.player.sendGmReset();
@@ -126,14 +126,16 @@ export class FileManager {
       info.classList.add('alert-warning');
     };
 
-    reader.onprogress = e => {
-      if (e.lengthComputable) {
-        const percentLoaded = Math.round((e.loaded / e.total) * 100);
-        progressBar.style.width = percentLoaded + '%';
-        progressBar.innerText = percentLoaded + ' %';
+    reader.onprogress = event => {
+      if (event.lengthComputable) {
+        const percentLoaded = Math.round((event.loaded / event.total) * 100);
+        progressBar.style.width = `${percentLoaded}%`;
+        progressBar.textContent = `${percentLoaded} %`;
       }
     };
 
+    // 進捗を表示するため、進捗イベントの無いBlob#arrayBuffer()は使わない
+    // eslint-disable-next-line unicorn/prefer-blob-reading-methods
     reader.readAsArrayBuffer(file);
   }
 
@@ -167,7 +169,7 @@ export class FileManager {
    * Fetch file with cache support
    */
   private async fetchWithCache(url: string): Promise<Blob> {
-    const cache = await window.caches.open(CONSTANTS.CACHE_NAME);
+    const cache = await globalThis.caches.open(CONSTANTS.CACHE_NAME);
     const cached = await cache.match(url);
 
     if (cached) {
@@ -177,7 +179,7 @@ export class FileManager {
     const response = await fetch(url, {
       method: 'GET',
       mode: 'no-cors',
-      credentials: 'include',
+      credentials: 'include'
     });
 
     if (!response.ok) {
@@ -191,10 +193,7 @@ export class FileManager {
   /**
    * Load ZIP entries into select dropdown
    */
-  private async loadZipEntries(
-    blob: Blob,
-    select: HTMLSelectElement
-  ): Promise<void> {
+  private async loadZipEntries(blob: Blob, select: HTMLSelectElement): Promise<void> {
     while (select.firstChild) {
       select.removeChild(select.firstChild);
     }
@@ -207,31 +206,29 @@ export class FileManager {
           const decoded = convert(value, {
             to: 'UNICODE',
             from: 'SJIS',
-            type: 'string',
+            type: 'string'
           });
           return decoded as string;
         }
         // その他のエンコーディングはzip.jsのデフォルト処理に任せる
-        return undefined;
-      },
+        return;
+      }
     });
 
     const entries = await this.currentZip.getEntries();
 
-    entries.forEach(entry => {
-      const ext = entry.filename
-        .slice(entry.filename.lastIndexOf('.'))
-        .toLowerCase();
+    for (const entry of entries) {
+      const extension = entry.filename.slice(entry.filename.lastIndexOf('.')).toLowerCase();
 
-      if (ext === '/' || !CONSTANTS.AVAILABLE_EXTS.includes(ext)) {
-        return;
+      if (extension === '/' || !CONSTANTS.AVAILABLE_EXTS.includes(extension)) {
+        continue;
       }
 
       const option = document.createElement('option');
       option.textContent = entry.filename;
       option.value = entry.filename;
-      select.appendChild(option);
-    });
+      select.append(option);
+    }
 
     // Randomize initial selection
     this.randomizeSelection(select);
@@ -243,9 +240,9 @@ export class FileManager {
   private randomizeSelection(select: HTMLSelectElement): void {
     if (select.length === 0) return;
 
-    const prev = select.selectedIndex;
-    let next = prev;
-    while (prev === next && select.length > 1) {
+    const previous = select.selectedIndex;
+    let next = previous;
+    while (previous === next && select.length > 1) {
       next = Math.floor(select.length * Math.random());
     }
     select.selectedIndex = next;
@@ -262,7 +259,7 @@ export class FileManager {
     const bytes = await this.extract(filename);
 
     const fileStream = createWriteStream(filename, {
-      size: bytes.byteLength,
+      size: bytes.byteLength
     });
 
     const writer = fileStream.getWriter();
@@ -278,11 +275,9 @@ export class FileManager {
     const current = select.selectedIndex;
 
     if (direction === 'prev') {
-      select.selectedIndex =
-        current <= 0 ? select.options.length - 1 : current - 1;
-    } else if (direction === 'next') {
-      select.selectedIndex =
-        current >= select.options.length - 1 ? 0 : current + 1;
+      select.selectedIndex = current <= 0 ? select.options.length - 1 : current - 1;
+    } else {
+      select.selectedIndex = current >= select.options.length - 1 ? 0 : current + 1;
     }
 
     void this.handleSelect();
@@ -316,13 +311,7 @@ export class FileManager {
     const zipsValue = getSelect('zips').value;
     const hash = `#zip=${encodeURIComponent(zipsValue)}&file=${encodeURIComponent(filename)}`;
 
-    if (window.history?.pushState) {
-      window.history.pushState(null, '', hash);
-    } else {
-      document
-        .querySelector('link[rel="canonical"]')
-        ?.setAttribute('href', `${location.href}/${hash}`);
-    }
+    globalThis.history.pushState(null, '', hash);
 
     if (this.params.zip && this.params.file) {
       this.player.play();

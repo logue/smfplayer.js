@@ -1,7 +1,9 @@
+import AbstractParser from './AbstractParser';
+
 import type ParserOptions from '@/interfaces/ParserOptions';
+
 import { MidiEvent } from '@/MidiEvent';
 
-import AbstractParser from './AbstractParser';
 /**
  * @classdesc Mld Parser Class
  * @author    imaya
@@ -64,10 +66,7 @@ interface EditInstrumentInfo {
   octaveSelect: number;
 }
 
-export default class MldParser extends AbstractParser<
-  ParserOptions,
-  MfiMessage
-> {
+export default class MldParser extends AbstractParser<ParserOptions, MfiMessage> {
   private readonly header: MldHeader;
   dataInformation: Partial<MldDataInformation> = {};
 
@@ -100,33 +99,27 @@ export default class MldParser extends AbstractParser<
       trackOffset,
       dataMajorType,
       dataMinorType,
-      numberOfTracks,
+      numberOfTracks
     };
   }
 
   protected parseHeader(): void {
     const input = this.input;
     let ip = this.ip;
-    const dataInformation: Partial<MldDataInformation> = (this.dataInformation =
-      {
-        copy: undefined,
-        date: undefined,
-        exst: undefined,
-        note: undefined,
-        prot: undefined,
-        sorc: undefined,
-        titl: undefined,
-        trac: undefined,
-        vers: undefined,
-      });
+    const dataInformation: Partial<MldDataInformation> = (this.dataInformation = {
+      copy: undefined,
+      date: undefined,
+      exst: undefined,
+      note: undefined,
+      prot: undefined,
+      sorc: undefined,
+      titl: undefined,
+      trac: undefined,
+      vers: undefined
+    });
 
     while (ip < this.header.trackOffset) {
-      const type = String.fromCodePoint(
-        input[ip++],
-        input[ip++],
-        input[ip++],
-        input[ip++]
-      );
+      const type = String.fromCodePoint(input[ip++], input[ip++], input[ip++], input[ip++]);
       const size = (input[ip++] << 8) | input[ip++];
 
       switch (type) {
@@ -169,7 +162,7 @@ export default class MldParser extends AbstractParser<
       const result: EditInstrumentInfo[] = [];
 
       if (input[ip++] !== 1) {
-        throw new Error('invalid EditInstrument const value:' + input[ip - 1]);
+        throw new Error(`invalid EditInstrument const value:${input[ip - 1]}`);
       }
 
       while (ip < limit) {
@@ -186,7 +179,7 @@ export default class MldParser extends AbstractParser<
             SL: (input[ip] >> 4) & 0xf,
             TL: ((input[ip++] & 0x3) << 4) | (input[ip] >> 4),
             WF: (input[ip] >> 3) & 0x1,
-            FB: input[ip++] & 0x7,
+            FB: input[ip++] & 0x7
           },
           carrier: {
             ML: input[ip] >> 5,
@@ -199,9 +192,9 @@ export default class MldParser extends AbstractParser<
             SL: (input[ip] >> 4) & 0xf,
             TL: ((input[ip++] & 0x3) << 4) | (input[ip] >> 4),
             WF: (input[ip] >> 3) & 0x1,
-            FB: input[ip++] & 0x7,
+            FB: input[ip++] & 0x7
           },
-          octaveSelect: input[ip++] & 0x3,
+          octaveSelect: input[ip++] & 0x3
         });
       }
       return result;
@@ -209,7 +202,7 @@ export default class MldParser extends AbstractParser<
 
     const parseVibrato = (): { part: number; switch: number } => {
       if (input[ip++] !== 1) {
-        throw new Error('invalid Vibrato const value:' + input[ip - 1]);
+        throw new Error(`invalid Vibrato const value:${input[ip - 1]}`);
       }
       return { part: (input[ip++] >> 5) & 0x3, switch: input[ip++] >> 6 };
     };
@@ -218,30 +211,21 @@ export default class MldParser extends AbstractParser<
       const length = (input[ip++] << 8) | input[ip++];
       const limit = ip + length;
       if (input[ip++] !== 0x11) {
-        throw new Error('invalid DeviceSpecific const value:' + input[ip - 1]);
+        throw new Error(`invalid DeviceSpecific const value:${input[ip - 1]}`);
       }
       return { data: input.subarray(ip, (ip += limit - ip)) };
     };
 
-    for (let i = 0; i < this.header.numberOfTracks; ++i) {
-      const signature = String.fromCodePoint(
-        input[ip++],
-        input[ip++],
-        input[ip++],
-        input[ip++]
-      );
+    for (let index = 0; index < this.header.numberOfTracks; ++index) {
+      const signature = String.fromCodePoint(input[ip++], input[ip++], input[ip++], input[ip++]);
       if (signature !== 'trac') {
         throw new Error('invalid track signature:' + signature);
       }
 
-      const size =
-        (input[ip++] << 24) |
-        (input[ip++] << 16) |
-        (input[ip++] << 8) |
-        input[ip++];
+      const size = (input[ip++] << 24) | (input[ip++] << 16) | (input[ip++] << 8) | input[ip++];
       const limit = ip + size;
       const track: MfiMessage[] = [];
-      tracks[i] = track;
+      tracks[index] = track;
 
       while (ip < limit) {
         const message: MfiMessage = {
@@ -257,24 +241,13 @@ export default class MldParser extends AbstractParser<
           voice: 0,
           deltaTime: 0,
           time: 0,
-          data: [],
+          data: []
         };
 
-        message.deltaTime = input[ip++];
+        message.deltaTime = input.at(ip++) ?? 0;
         let status = input[ip++];
 
-        if (status !== 0xff) {
-          message.type = 'note';
-          message.subType = 'Note';
-          message.voice = status >> 6;
-          message.key = status & 0x3f;
-          message.length = input[ip++];
-          if (this.dataInformation.note === 1) {
-            const extendStatus = input[ip++];
-            message.velocity = extendStatus >> 2;
-            message.octaveShift = extendStatus & 0x3;
-          }
-        } else {
+        if (status === 0xff) {
           message.type = 'meta';
           status = input[ip++];
 
@@ -289,13 +262,11 @@ export default class MldParser extends AbstractParser<
                   message.subType = 'DrumScale';
                   message.value = {
                     channel: (input[ip] >> 3) & 0x7,
-                    drum: input[ip++] & 0x1,
+                    drum: input[ip++] & 0x1
                   };
                   break;
                 default:
-                  throw new Error(
-                    'unknown message type:' + status.toString(16)
-                  );
+                  throw new Error('unknown message type:' + status.toString(16));
               }
               break;
             case 0xc:
@@ -303,10 +274,9 @@ export default class MldParser extends AbstractParser<
               message.value = {
                 timeBase:
                   (status & 0x7) === 7
-                    ? Number.NaN
-                    : Math.pow(2, status & 0x7) *
-                      ((status & 0x8) === 0 ? 6 : 15),
-                tempo: input[ip++],
+                    ? NaN
+                    : Math.pow(2, status & 0x7) * ((status & 0x8) === 0 ? 6 : 15),
+                tempo: input[ip++]
               };
               break;
             case 0xd:
@@ -320,7 +290,7 @@ export default class MldParser extends AbstractParser<
                   message.value = {
                     id: input[ip] >> 6,
                     count: (input[ip] >> 2) & 0xf,
-                    point: input[ip++] & 0x3,
+                    point: input[ip++] & 0x3
                   };
                   break;
                 case 0xe:
@@ -332,9 +302,7 @@ export default class MldParser extends AbstractParser<
                   message.value = input[ip++];
                   break;
                 default:
-                  throw new Error(
-                    'unkwnon message type:' + status.toString(16)
-                  );
+                  throw new Error('unkwnon message type:' + status.toString(16));
               }
               break;
             case 0xe:
@@ -343,76 +311,74 @@ export default class MldParser extends AbstractParser<
                   message.subType = 'InstrumentLowPart';
                   message.value = {
                     part: input[ip] >> 6,
-                    instrument: input[ip++] & 0x3f,
+                    instrument: input[ip++] & 0x3f
                   };
                   break;
                 case 0x1:
                   message.subType = 'InstrumentHighPart';
                   message.value = {
                     part: input[ip] >> 6,
-                    instrument: input[ip++] & 0x1,
+                    instrument: input[ip++] & 0x1
                   };
                   break;
                 case 0x2:
                   message.subType = 'Volume';
                   message.value = {
                     part: input[ip] >> 6,
-                    volume: input[ip++] & 0x3f,
+                    volume: input[ip++] & 0x3f
                   };
                   break;
                 case 0x3:
                   message.subType = 'Valance';
                   message.value = {
                     part: input[ip] >> 6,
-                    valance: input[ip++] & 0x3f,
+                    valance: input[ip++] & 0x3f
                   };
                   break;
                 case 0x4:
                   message.subType = 'PitchBend';
                   message.value = {
                     part: input[ip] >> 6,
-                    value: input[ip++] & 0x3f,
+                    value: input[ip++] & 0x3f
                   };
                   break;
                 case 0x5:
                   message.subType = 'ChannelAssign';
                   message.value = {
                     part: input[ip] >> 6,
-                    channel: input[ip++] & 0x3f,
+                    channel: input[ip++] & 0x3f
                   };
                   break;
                 case 0x6:
                   message.subType = 'VolumeChange';
                   message.value = {
                     part: input[ip] >> 6,
-                    volume: ((input[ip++] & 0x3f) << 26) >> 26,
+                    volume: ((input[ip++] & 0x3f) << 26) >> 26
                   };
                   break;
                 case 0x7:
                   message.subType = 'PitchBendRange';
                   message.value = {
                     part: input[ip] >> 6,
-                    value: input[ip++] & 0x3f,
+                    value: input[ip++] & 0x3f
                   };
                   break;
                 case 0x9:
                   message.subType = 'MasterCoarseTuning';
                   message.value = {
                     part: input[ip] >> 6,
-                    value: input[ip++] & 0x3f,
+                    value: input[ip++] & 0x3f
                   };
                   break;
                 case 0xa:
                   message.subType = 'Modulation';
                   message.value = {
                     part: input[ip] >> 6,
-                    depth: input[ip++] & 0x3f,
+                    depth: input[ip++] & 0x3f
                   };
                   break;
                 default:
-                  throw new Error(
-                    'unkwnon message type:' + status.toString(16)
-                  );
+                  throw new Error('unkwnon message type:' + status.toString(16));
               }
               break;
             case 0xf:
@@ -430,15 +396,22 @@ export default class MldParser extends AbstractParser<
                   message.value = parseDeviceSpecific();
                   break;
                 default:
-                  throw new Error(
-                    '[smfplayer.js] unkwnon message type:' + status.toString(16)
-                  );
+                  throw new Error('[smfplayer.js] unkwnon message type:' + status.toString(16));
               }
               break;
             default:
-              throw new Error(
-                '[smfplayer.js] unkwnon message type:' + status.toString(16)
-              );
+              throw new Error('[smfplayer.js] unkwnon message type:' + status.toString(16));
+          }
+        } else {
+          message.type = 'note';
+          message.subType = 'Note';
+          message.voice = status >> 6;
+          message.key = status & 0x3f;
+          message.length = input.at(ip++) ?? 0;
+          if (this.dataInformation.note === 1) {
+            const extendStatus = input[ip++];
+            message.velocity = extendStatus >> 2;
+            message.octaveShift = extendStatus & 0x3;
           }
         }
 
@@ -458,20 +431,20 @@ export default class MldParser extends AbstractParser<
     const mfiTracks = this.tracks;
     const channelTime: number[] = [];
 
-    for (let i = 0; i < 16; ++i) {
-      plainTracks[i] = [];
-      channelTime[i] = 0;
+    for (let index = 0; index < 16; ++index) {
+      plainTracks[index] = [];
+      channelTime[index] = 0;
     }
 
-    for (let i = 0; i < mfiTracks.length; ++i) {
-      const mfiTrack = mfiTracks[i];
-      const tmpTrack: Partial<MfiMessage>[] = [];
+    for (let index = 0; index < mfiTracks.length; ++index) {
+      const mfiTrack = mfiTracks[index];
+      const temporaryTrack: Partial<MfiMessage>[] = [];
       let time = 0;
       let pos = 0;
 
-      for (let j = 0; j < mfiTrack.length; ++j) {
-        const mfiEvent = mfiTrack[j];
-        time += mfiEvent.deltaTime ?? 0;
+      for (let index_ = 0; index_ < mfiTrack.length; ++index_) {
+        const mfiEvent = mfiTrack[index_];
+        time += mfiEvent.deltaTime;
         mfiEvent.id = pos;
         mfiEvent.time = time;
 
@@ -479,58 +452,58 @@ export default class MldParser extends AbstractParser<
           case 'Nop':
             break;
           case 'Note':
-            tmpTrack[pos++] = mfiEvent;
-            tmpTrack[pos] = {
+            temporaryTrack[pos++] = mfiEvent;
+            temporaryTrack[pos] = {
               id: pos,
               type: 'internal',
               subType: 'NoteOff',
-              time: time + (mfiEvent.length ?? 0),
+              time: time + mfiEvent.length,
               key: mfiEvent.key,
               voice: mfiEvent.voice,
               velocity: mfiEvent.velocity,
               octaveShift: mfiEvent.octaveShift,
               deltaTime: 0,
               length: undefined,
-              value: {},
+              value: {}
             };
             pos++;
             break;
           case 'InstrumentHighPart': {
-            const prevEvent = mfiEvent;
-            const nextEvent = mfiTrack[++j];
+            const previousEvent = mfiEvent;
+            const nextEvent = mfiTrack[++index_];
             if (nextEvent.subType !== 'InstrumentLowPart') {
               throw new Error('[smfplayer.js] broken instrument');
             }
-            const prevVal = prevEvent.value as { instrument: number };
-            const nextVal = nextEvent.value as {
+            const previousValue = previousEvent.value as { instrument: number };
+            const nextValue = nextEvent.value as {
               part: number;
               instrument: number;
             };
-            tmpTrack[pos] = {
+            temporaryTrack[pos] = {
               id: pos,
               type: 'internal',
               subType: 'ProgramChange',
               time,
-              part: nextVal.part,
-              instrument: (prevVal.instrument << 6) | nextVal.instrument,
+              part: nextValue.part,
+              instrument: (previousValue.instrument << 6) | nextValue.instrument,
               deltaTime: 0,
               key: undefined,
               length: undefined,
               octaveShift: undefined,
               velocity: undefined,
               voice: undefined,
-              value: {},
+              value: {}
             };
             pos++;
             break;
           }
           default:
-            tmpTrack[pos++] = mfiEvent;
+            temporaryTrack[pos++] = mfiEvent;
             break;
         }
       }
 
-      tmpTrack.sort((a, b) => {
+      temporaryTrack.sort((a, b) => {
         const aTime = a.time ?? 0;
         const bTime = b.time ?? 0;
         if (aTime > bTime) return 1;
@@ -546,17 +519,14 @@ export default class MldParser extends AbstractParser<
 
       let channel: number; // populated in loop below
 
-      for (const element of tmpTrack) {
+      for (const element of temporaryTrack) {
         const mfiEvent = element;
         time = mfiEvent.time ?? 0;
 
         switch (mfiEvent.subType) {
           case 'Note': {
-            let key = this.applyOctaveShift(
-              (mfiEvent.key ?? 0) + 45,
-              mfiEvent.octaveShift ?? 0
-            );
-            channel = i * 4 + (mfiEvent.voice ?? 0);
+            let key = this.applyOctaveShift((mfiEvent.key ?? 0) + 45, mfiEvent.octaveShift ?? 0);
+            channel = index * 4 + (mfiEvent.voice ?? 0);
             if (channel === 9) key -= 10;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
@@ -568,11 +538,8 @@ export default class MldParser extends AbstractParser<
             break;
           }
           case 'NoteOff': {
-            let key = this.applyOctaveShift(
-              (mfiEvent.key ?? 0) + 45,
-              mfiEvent.octaveShift ?? 0
-            );
-            channel = i * 4 + (mfiEvent.voice ?? 0);
+            let key = this.applyOctaveShift((mfiEvent.key ?? 0) + 45, mfiEvent.octaveShift ?? 0);
+            channel = index * 4 + (mfiEvent.voice ?? 0);
             if (channel === 9) key -= 10;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
@@ -584,7 +551,7 @@ export default class MldParser extends AbstractParser<
             break;
           }
           case 'ProgramChange':
-            channel = i * 4 + (mfiEvent.part ?? 0);
+            channel = index * 4 + (mfiEvent.part ?? 0);
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xc0 | channel,
@@ -593,46 +560,42 @@ export default class MldParser extends AbstractParser<
             );
             break;
           case 'SetTempo': {
-            const val = mfiEvent.value as { tempo: number; timeBase: number };
-            const tmp = 2880000000 / (val.tempo * val.timeBase);
+            const value = mfiEvent.value as { tempo: number; timeBase: number };
+            const temporary = 2_880_000_000 / (value.tempo * value.timeBase);
             channel = 0;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xff,
                 0x51,
                 0x03,
-                (tmp >> 16) & 0xff,
-                (tmp >> 8) & 0xff,
-                tmp & 0xff
+                (temporary >> 16) & 0xff,
+                (temporary >> 8) & 0xff,
+                temporary & 0xff
               )
             );
             break;
           }
           case 'Loop': {
-            const val = mfiEvent.value as {
+            const value = mfiEvent.value as {
               count: number;
               point: number;
               id: number;
             };
-            const tmp = val.count;
-            const str =
-              'LOOP_' +
-              (val.point === 0 ? 'START' : 'END') +
-              '=ID:' +
-              val.id +
-              ',COUNT:' +
-              (tmp === 0 ? -1 : tmp);
+            const temporary = value.count;
+            const point = value.point === 0 ? 'START' : 'END';
+            const count = temporary === 0 ? -1 : temporary;
+            const string_ = `LOOP_${point}=ID:${value.id},COUNT:${count}`;
             channel = 0;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
-                [0xff, 0x06, str.length],
-                str.split('').map(a => a.codePointAt(0) ?? 0)
+                [0xff, 0x06, string_.length],
+                string_.split('').map(a => a.codePointAt(0) ?? 0)
               )
             );
             break;
           }
           case 'MasterVolume': {
-            const tmp = mfiEvent.value as number;
+            const temporary = mfiEvent.value as number;
             channel = 0;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
@@ -642,64 +605,64 @@ export default class MldParser extends AbstractParser<
                 0x7f,
                 0x04,
                 0x01,
-                tmp,
-                tmp,
+                temporary,
+                temporary,
                 0xf7
               )
             );
             break;
           }
           case 'Modulation': {
-            const val = mfiEvent.value as { part: number; depth: number };
-            channel = i * 4 + val.part;
+            const value = mfiEvent.value as { part: number; depth: number };
+            channel = index * 4 + value.part;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xb0 | channel,
                 0x01,
-                val.depth * 2
+                value.depth * 2
               )
             );
             break;
           }
           case 'Volume': {
-            const val = mfiEvent.value as { part: number; volume: number };
-            channel = i * 4 + val.part;
+            const value = mfiEvent.value as { part: number; volume: number };
+            channel = index * 4 + value.part;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xb0 | channel,
                 0x07,
-                val.volume * 2
+                value.volume * 2
               )
             );
             break;
           }
           case 'Valance': {
-            const val = mfiEvent.value as { part: number; valance: number };
-            channel = i * 4 + val.part;
+            const value = mfiEvent.value as { part: number; valance: number };
+            channel = index * 4 + value.part;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xb0 | channel,
                 0x0a,
-                (val.valance - 32) * 2 + 64
+                (value.valance - 32) * 2 + 64
               )
             );
             break;
           }
           case 'PitchBend': {
-            const val = mfiEvent.value as { part: number; value: number };
-            channel = i * 4 + val.part;
+            const value = mfiEvent.value as { part: number; value: number };
+            channel = index * 4 + value.part;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xe0 | channel,
-                val.value * 2,
-                val.value * 2
+                value.value * 2,
+                value.value * 2
               )
             );
             break;
           }
           case 'PitchBendRange': {
-            const val = mfiEvent.value as { part: number; value: number };
-            channel = i * 4 + val.part;
+            const value = mfiEvent.value as { part: number; value: number };
+            channel = index * 4 + value.part;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xb0 | channel,
@@ -707,13 +670,13 @@ export default class MldParser extends AbstractParser<
                 0x00
               ),
               [0x00, 0xb0 | channel, 0x65, 0x00],
-              [0x00, 0xb0 | channel, 0x06, val.value * 2]
+              [0x00, 0xb0 | channel, 0x06, value.value * 2]
             );
             break;
           }
           case 'MasterCoarseTuning': {
-            const val = mfiEvent.value as { part: number; value: number };
-            channel = i * 4 + val.part;
+            const value = mfiEvent.value as { part: number; value: number };
+            channel = index * 4 + value.part;
             plainTracks[channel].push(
               this.deltaTimeToByteArray(time - channelTime[channel]).concat(
                 0xb0 | channel,
@@ -721,7 +684,7 @@ export default class MldParser extends AbstractParser<
                 0x00
               ),
               [0x00, 0xb0 | channel, 0x65, 0x02],
-              [0x00, 0xb0 | channel, 0x06, val.value * 2]
+              [0x00, 0xb0 | channel, 0x06, value.value * 2]
             );
             break;
           }
@@ -737,11 +700,12 @@ export default class MldParser extends AbstractParser<
   }
 
   applyOctaveShift(key: number, octaveShift: number): number {
-    const table = [0, 12, -24, -12];
-    if (table[octaveShift] !== undefined) {
-      return key + table[octaveShift];
+    const table: (number | undefined)[] = [0, 12, -24, -12];
+    const shift = table[octaveShift];
+    if (shift !== undefined) {
+      return key + shift;
     }
-    throw new Error('invalid OctaveShift value:' + octaveShift);
+    throw new Error(`invalid OctaveShift value:${octaveShift}`);
   }
 
   /**
@@ -763,19 +727,16 @@ export default class MldParser extends AbstractParser<
       0x00,
       0x10,
       (TimeDivision >> 8) & 0xff,
-      TimeDivision & 0xff,
+      TimeDivision & 0xff
     ];
 
-    const stringToArray = (str: string): number[] =>
-      Array.from({ length: str.length }, (_, i) => str.charCodeAt(i));
+    const stringToArray = (string_: string): number[] =>
+      Array.from({ length: string_.length }, (_, index) => string_.charCodeAt(index));
 
     if (this.dataInformation.copy) {
       let copy = stringToArray(this.dataInformation.copy);
       const il = copy.length;
-      copy = ([0x00, 0xff, 0x02] as number[]).concat(
-        this.deltaTimeToByteArray(il),
-        copy
-      );
+      copy = ([0x00, 0xff, 0x02] as number[]).concat(this.deltaTimeToByteArray(il), copy);
       plainTracks[0].unshift(copy);
     }
 
@@ -794,7 +755,7 @@ export default class MldParser extends AbstractParser<
         (jl >> 24) & 0xff,
         (jl >> 16) & 0xff,
         (jl >> 8) & 0xff,
-        jl & 0xff,
+        jl & 0xff
       ];
       result = result.concat(trackHeader, trackData);
     }

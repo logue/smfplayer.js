@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.rslib.json",
+  "include": ["env.d.ts", "src/**/*", "src-docs/**/*"],
+  "exclude": ["**/node_modules", "**/.*/", "src/**/__tests__/*"],
+  "compilerOptions": {
+    "outDir": "docs",
+    "rootDir": "./",
+    "tsBuildInfoFile": "./.rstack/tsconfig.rsbuild.tsbuildinfo"
+  }
+}

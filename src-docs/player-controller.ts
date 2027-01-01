@@ -1,8 +1,8 @@
-import type Player from '@/Sequencer';
-
 import { CONSTANTS } from './constants';
 import { getElement, getInput, getSelect } from './dom';
+
 import type { FileManager } from './file-manager';
+import type Player from '@/Sequencer';
 
 /**
  * Player Controller
@@ -22,41 +22,61 @@ export class PlayerController {
     tempo.addEventListener('change', () => {
       const value = tempo.value;
       this.player.setTempoRate(Number(value));
-      getElement('tempo_value').innerText = value;
+      getElement('tempo_value').textContent = value;
     });
 
     // Volume control
     const volume = getInput('volume');
     volume.addEventListener('change', () => {
       const value = volume.value;
-      this.player.setMasterVolume(
-        Number(value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
-      );
-      getElement('volume_value').innerText = value;
+      this.player.setMasterVolume(Number(value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER);
+      getElement('volume_value').textContent = value;
     });
 
     // Loop switches
     const loopSwitches: [string, (enable: boolean) => void][] = [
-      ['playerloop', enable => this.player.setLoop(enable)],
-      ['cc111loop', enable => this.player.setCC111Loop(enable)],
-      ['falcomloop', enable => this.player.setFalcomLoop(enable)],
-      ['mfi', enable => this.player.setMFiLoop(enable)],
+      [
+        'playerloop',
+        enable => {
+          this.player.setLoop(enable);
+        }
+      ],
+      [
+        'cc111loop',
+        enable => {
+          this.player.setCC111Loop(enable);
+        }
+      ],
+      [
+        'falcomloop',
+        enable => {
+          this.player.setFalcomLoop(enable);
+        }
+      ],
+      [
+        'mfi',
+        enable => {
+          this.player.setMFiLoop(enable);
+        }
+      ]
     ];
     for (const [id, setEnabled] of loopSwitches) {
       const input = getInput(id);
       // ブラウザが復元したチェック状態も反映する
       setEnabled(input.checked);
-      input.addEventListener('change', () => setEnabled(input.checked));
+      input.addEventListener('change', () => {
+        setEnabled(input.checked);
+      });
     }
 
     // Navigation buttons
-    getElement('prev').addEventListener('click', () =>
-      this.fileManager.navigateFile('prev')
-    );
+    getElement('prev').addEventListener('click', () => {
+      this.fileManager.navigateFile('prev');
+    });
 
-    getElement('next').addEventListener('click', () =>
-      this.fileManager.navigateFile('next')
-    );
+    getElement('next').addEventListener('click', () => {
+      this.fileManager.navigateFile('next');
+    });
 
     // Play/Pause button
     getElement('play').addEventListener('click', () => {
@@ -70,19 +90,21 @@ export class PlayerController {
     // Stop button
     getElement('stop').addEventListener('click', () => {
       void this.fileManager.handleSelect();
-      history.pushState('', document.title, window.location.pathname);
-      setTimeout(() => this.player.stop(), 51);
+      history.pushState('', document.title, globalThis.location.pathname);
+      setTimeout(() => {
+        this.player.stop();
+      }, 51);
     });
 
     // Panic button
-    getElement('panic').addEventListener('click', () =>
-      this.player.sendAllSoundOff()
-    );
+    getElement('panic').addEventListener('click', () => {
+      this.player.sendAllSoundOff();
+    });
 
     // Reset button
-    getElement('reset').addEventListener('click', () =>
-      this.player.sendGmReset()
-    );
+    getElement('reset').addEventListener('click', () => {
+      this.player.sendGmReset();
+    });
 
     // Download button
     getElement('download').addEventListener('click', () => {
@@ -111,7 +133,7 @@ export class PlayerController {
         }
         playerCard.classList.remove('bg-info');
       },
-      false
+      { capture: false }
     );
 
     playerCard.addEventListener(
@@ -121,7 +143,7 @@ export class PlayerController {
         event.stopPropagation();
         playerCard.classList.add('bg-info');
       },
-      false
+      { capture: false }
     );
 
     playerCard.addEventListener(
@@ -131,7 +153,7 @@ export class PlayerController {
         event.stopPropagation();
         playerCard.classList.remove('bg-info');
       },
-      false
+      { capture: false }
     );
   }
 }

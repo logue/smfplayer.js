@@ -41,7 +41,5 @@ declare module 'encoding-japanese' {
     options: ConvertOptions
   ): Uint8Array | ArrayBuffer | string | number[];
 
-  export function detect(
-    data: Uint8Array | number[] | string
-  ): EncodingType | false;
+  export function detect(data: Uint8Array | number[] | string): EncodingType | false;
 }

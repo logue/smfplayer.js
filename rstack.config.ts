@@ -1,69 +1,163 @@
 import { pluginSass } from '@rsbuild/plugin-sass';
 import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
+import { RsdoctorRspackPlugin } from '@rsdoctor/core';
 import { define } from 'rstack';
 
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
-import pkg from './package.json' with { type: 'json' };
+import prettierPlugin from 'eslint-config-prettier';
+
+/** Global variable name used when the library is included via a <script> tag. */
+const umdName = 'SMF';
+
+/** Parse package.json content */
+const packageJson = JSON.parse(readFileSync('./package.json', 'utf-8')) as {
+  name: string;
+  description: string;
+  author: {
+    name: string;
+    email: string;
+    url: string;
+  };
+  license: string;
+  version: string;
+  homepage: string;
+};
 
 const buildDate = new Date().toISOString();
-const buildDefines = {
-  __APP_VERSION__: JSON.stringify(pkg.version),
-  __BUILD_DATE__: JSON.stringify(buildDate),
-};
-const banner = `/**
- * ${pkg.name}
- *
- * @description ${pkg.description}
- * @author ${pkg.author.name}
- * @license ${pkg.license}
- * @version ${pkg.version}
- * @see {@link ${pkg.homepage}}
- */
+const bannerText = `/**
+* ${packageJson.name}
+*
+* @description ${packageJson.description}
+* @author ${packageJson.author.name} <${packageJson.author.email}>
+* @license ${packageJson.license}
+* @version ${packageJson.version}
+* @see {@link ${packageJson.homepage}}
+*/
 `;
+
+const createBuildDefines = () => ({
+  __APP_VERSION__: JSON.stringify(packageJson.version),
+  __BUILD_DATE__: JSON.stringify(buildDate),
+  // Rsbuild only exposes PUBLIC_* by default. An empty value is treated as unset.
+  'import.meta.env.VITE_WML_URL': process.env.VITE_WML_URL
+    ? JSON.stringify(process.env.VITE_WML_URL)
+    : 'undefined'
+});
+
+/** Only analyze when RSDOCTOR is true, as the plugin increases the build time. */
+const createRspackPlugins = () =>
+  process.env.RSDOCTOR === 'true'
+    ? [
+        new RsdoctorRspackPlugin({
+          output: {
+            // Do not output the report in the dist directory.
+            reportDir: '.rstack/'
+          }
+        })
+      ]
+    : [];
+
+const IGNORE_PATTERNS = [
+  // AI agents skill docs.
+  '**/.agent/**',
+  '**/.agents/**',
+  '**/.claude/**',
+  '**/.cursor/**',
+  '**/.windsurf/**',
+  // Build intermediate artifacts.
+  '**/.cache/**',
+  '**/.data/**',
+  '**/.mf/**',
+  '**/.nitro/**',
+  '**/.nuxt/**',
+  '**/.pnpm/**',
+  '**/.rsdoctor/**',
+  '**/.rstack/**',
+  '**/.vitest/**',
+  '**/.weangler/**',
+  // Test coverage reports.
+  '**/coverage/**',
+  '**/e2e/**',
+  '**/playwright-report/**',
+  '**/reports/**',
+  '**/test-results/**',
+  // Build artifacts.
+  '**/dist/**',
+  '**/docs/**',
+  '**/storybook-static/**',
+  '**/target/**',
+  // Static assets served as-is.
+  '**/public/**',
+  // Wrangler
+  '**/worker-configuration.d.ts',
+  // Node modules
+  '**/node_modules/**'
+];
+
+const TSCONFIG_PATHS = [
+  // for runtime node
+  './tsconfig.node.json',
+  // for app
+  './tsconfig.rsbuild.json',
+  // for library build
+  './tsconfig.rslib.json'
+  // for docs build
+  //'./tsconfig.rspress.json',
+  // for testing
+  //'./tsconfig.rstest.json'
+];
+
+const APP_FILES = ['**/*.{ts,mts,tsx,js,mjs,jsx,json,jsonc,vue,astro,svelte}'];
+const TEST_FILES = ['**/*.{test,spec}.{ts,mts,tsx,js,mjs,jsx}'];
 
 define.app({
   plugins: [pluginSass(), pluginTypeCheck()],
   source: {
-    define: buildDefines,
+    define: createBuildDefines(),
     entry: { index: './src-docs/index.ts' },
     include: ['./src'],
-    tsconfigPath: './tsconfig.json',
+    tsconfigPath: './tsconfig.rsbuild.json'
   },
   html: {
-    template: './index.html',
+    template: './index.html'
   },
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
+      '@': path.resolve(import.meta.dirname, 'src')
+    }
   },
   output: {
-    assetPrefix: './',
+    // Relative to each referencing file, so that fonts in CSS also resolve on a sub path.
+    assetPrefix: 'auto',
     distPath: { root: './docs' },
     filename: {
       js: 'assets/[name]-[contenthash:8].js',
-      css: 'assets/[name]-[contenthash:8].css',
-    },
-  },
+      css: 'assets/[name]-[contenthash:8].css'
+    }
+  }
 });
 
 define.lib({
   plugins: [pluginTypeCheck()],
+  // Do not copy the demo's static files into the package.
+  server: { publicDir: false },
+  tools: { rspack: { plugins: createRspackPlugins() } },
   bundle: true,
   syntax: 'esnext',
   source: {
-    define: buildDefines,
+    define: createBuildDefines(),
     entry: { smfplayer: './src/index.ts' },
-    tsconfigPath: './tsconfig.rslib.json',
+    tsconfigPath: './tsconfig.rslib.json'
   },
   output: {
     target: 'web',
-    autoExternal: false,
+    autoExternal: false
   },
   banner: {
-    js: banner,
-    dts: banner,
+    js: bannerText,
+    dts: bannerText
   },
   lib: [
     {
@@ -71,90 +165,251 @@ define.lib({
       dts: {
         bundle: false,
         autoExtension: true,
-        tsgo: true,
+        tsgo: true
       },
       output: {
         filename: { js: '[name].es.js' },
-        sourceMap: true,
-      },
+        sourceMap: true
+      }
     },
     {
       format: 'umd',
-      umdName: 'SMF',
+      umdName,
       output: {
         cleanDistPath: false,
         filename: { js: '[name].umd.js' },
         minify: true,
-        sourceMap: true,
+        sourceMap: true
       },
       tools: {
         rspack(config) {
           config.output.library = {
             type: 'umd',
-            name: 'SMF',
-            export: 'default',
+            name: umdName,
+            export: 'default'
           };
-        },
-      },
+        }
+      }
     },
     {
       format: 'iife',
-      umdName: 'SMF',
+      umdName,
       output: {
         cleanDistPath: false,
         filename: { js: '[name].iife.js' },
         minify: true,
-        sourceMap: true,
+        sourceMap: true
       },
       tools: {
         rspack(config) {
           config.output.library = {
             type: 'var',
-            name: 'SMF',
-            export: 'default',
+            name: umdName,
+            export: 'default'
           };
-        },
-      },
-    },
-  ],
+        }
+      }
+    }
+  ]
 });
-
-define.lint(({ js, ts }) => [
-  {
-    ignores: ['dist/**', 'docs/**', 'public/**', 'node_modules/**'],
-  },
-  js.configs.recommended,
-  ts.configs.recommendedTypeChecked,
-  {
-    plugins: ['@typescript-eslint'],
-    rules: {
-      'no-fallthrough': 'error',
-      'no-case-declarations': 'error',
-      'no-empty': 'error',
-      'no-prototype-builtins': 'error',
-      '@typescript-eslint/ban-ts-comment': 'error',
-      '@typescript-eslint/no-empty-object-type': 'error',
-      '@typescript-eslint/no-explicit-any': 'warn',
+/**
+ * Rslint Config
+ * @see {@link https://rslint.rs/config/ | Rslint Config}
+ */
+define.lint(
+  ({
+    globals,
+    // See https://rslint.rs/config/rules-and-presets
+    js,
+    ts,
+    reactPlugin,
+    // reactHooksPlugin,
+    importPlugin,
+    // nodePlugin,
+    promisePlugin,
+    // jestPlugin,
+    rstestPlugin,
+    unicornPlugin,
+    jsxA11yPlugin
+  }) => [
+    // `ignores` must live in its own object to act as a global ignore.
+    {
+      ignores: IGNORE_PATTERNS
     },
-  },
-]);
+    {
+      languageOptions: {
+        globals: {
+          ...globals.browser,
+          ...globals.nodeBuiltin
+        },
+        parserOptions: {
+          project: TSCONFIG_PATHS
+        }
+      }
+    },
 
+    // Base TypeScript recommended sets.
+    js.configs.recommended,
+    ts.configs.strictTypeChecked,
+    ts.configs.stylisticTypeChecked,
+    importPlugin.configs.recommended,
+    promisePlugin.configs.recommended,
+    unicornPlugin.configs.recommended,
+    // nodePlugin.configs.recommended,
+    reactPlugin.configs.recommended,
+    // reactHooksPlugin.configs.recommended,
+    jsxA11yPlugin.configs.recommended,
+
+    {
+      name: 'Application',
+      files: APP_FILES,
+      plugins: ['@typescript-eslint', 'import', 'promise', 'unicorn'],
+      rules: {
+        '@typescript-eslint/array-type': [
+          'error',
+          {
+            default: 'array'
+          }
+        ],
+
+        // Keep project lint behavior aligned with the previous baseline.
+        '@typescript-eslint/ban-ts-comment': 'off',
+        '@typescript-eslint/consistent-generic-constructors': ['error', 'type-annotation'],
+        '@typescript-eslint/explicit-function-return-type': 'off',
+
+        // Ignore intentionally unused identifiers with underscore prefix.
+        '@typescript-eslint/no-unused-vars': [
+          'error',
+          {
+            args: 'all',
+            argsIgnorePattern: '^_',
+            caughtErrors: 'all',
+            caughtErrorsIgnorePattern: '^_',
+            destructuredArrayIgnorePattern: '^_',
+            ignoreRestSiblings: true,
+            varsIgnorePattern: '^_'
+          }
+        ],
+        // Numbers are safe to interpolate.
+        '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+        '@typescript-eslint/triple-slash-reference': 'off',
+        // Use them according to the context (see AGENTS.md).
+        '@typescript-eslint/consistent-type-definitions': 'off',
+
+        // Using parent traversal is prohibited in app code. Use @/ alias instead.
+        'import/no-relative-parent-imports': [
+          'error',
+          {
+            ignore: ['^@/']
+          }
+        ],
+        'import/order': [
+          'error',
+          {
+            alphabetize: {
+              order: 'asc'
+            },
+            groups: ['builtin', 'external', 'parent', 'sibling', 'index', 'object', 'type'],
+            'newlines-between': 'always',
+            pathGroups: [
+              {
+                group: 'builtin',
+                pattern:
+                  '{@rsbuild/**,@rsdoctor/**,@rslint/**,@rslib/*,@rspack/**,@rstest/**,rstack,rstack/**}',
+                position: 'before'
+              },
+              {
+                group: 'internal',
+                pattern: '{@/**}',
+                position: 'before'
+              }
+            ],
+            pathGroupsExcludedImportTypes: ['builtin']
+          }
+        ],
+        // File names should, in principle, be in PascalCase, with some exceptions.
+        'unicorn/filename-case': 'off',
+        // `props` is the idiomatic Vue name; do not force `properties`.
+        'unicorn/name-replacements': [
+          'error',
+          {
+            replacements: {
+              props: false
+            }
+          }
+        ],
+        // This is because the handling of uppercase and lowercase letters in hexadecimal numbers was reversed,
+        // causing them to be rewritten alternately.
+        'unicorn/number-literal-case': 'off',
+        // `null` is part of the DOM API and of this library's public API (e.g. `getWebMidiLink()`).
+        'unicorn/no-null': 'off',
+        // Vue Options API (`render()`) and webpack loaders rely on `this`.
+        'unicorn/no-this-outside-of-class': 'off'
+      },
+      settings: {
+        'import/resolver': {
+          typescript: {
+            project: TSCONFIG_PATHS
+          }
+        }
+      }
+    },
+
+    {
+      // Test files intentionally import from parent directories.
+      name: 'Tests',
+      files: TEST_FILES,
+      ...rstestPlugin.configs.recommended,
+      rules: {
+        // The demo data for the test code should preferably be of type `any`.
+        '@typescript-eslint/no-explicit-any': 'warn',
+        'import/no-relative-parent-imports': 'off'
+      }
+    },
+    {
+      // Since env.d.ts is a definition file, it does not check for some errors.
+      name: 'env.d.ts file',
+      files: ['**/env.d.ts'],
+      rules: {
+        '@typescript-eslint/ban-types': 'off',
+        '@typescript-eslint/no-empty-object-type': 'off',
+        '@typescript-eslint/no-explicit-any': 'off',
+        'unicorn/name-replacements': 'off'
+      }
+    },
+    // Finally, disable any conflicts with Prettier's settings.
+    prettierPlugin.rules
+  ]
+);
+
+/**
+ * Prettier Configs
+ * @see {@link https://prettier.io/docs/options | Prettier Options}
+ */
 define.fmt({
-  ignorePatterns: ['dist/**', 'docs/**', 'pnpm-lock.yaml'],
-  printWidth: 80,
+  printWidth: 100,
   tabWidth: 2,
   useTabs: false,
   semi: true,
   singleQuote: true,
-  trailingComma: 'es5',
+  trailingComma: 'none',
   bracketSpacing: true,
   bracketSameLine: false,
   arrowParens: 'avoid',
-  htmlWhitespaceSensitivity: 'ignore',
   endOfLine: 'lf',
-  sortPackageJson: false,
+  // Vue
+  vueIndentScriptAndStyle: true,
+  // Bellow is rstack options
+  // see https://rstack.rs/guide/formatting
+  ignorePatterns: IGNORE_PATTERNS,
+  sortPackageJson: true
 });
 
+/**
+ * Git hooks
+ * @see {@link https://rstack.rs/guide/cli/hooks | Git Hooks}
+ */
 define.staged({
-  '*': 'rs check --fix',
+  '*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx}': ['rs lint --fix', 'rs fmt'],
+  '*.{json,jsonc,md,mdx,yml,yaml,css,scss,less,html,vue}': 'rs fmt'
 });

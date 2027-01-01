@@ -5,37 +5,37 @@ import { getElement } from './dom';
 /**
  * UI Manager
  */
-export class UIManager {
-  static formLock(lock = true): void {
+export const UIManager = {
+  formLock(lock = true): void {
     document
-      .querySelectorAll<
-        HTMLInputElement | HTMLButtonElement | HTMLSelectElement
-      >('input, button, select')
-      .forEach(e => {
-        e.disabled = lock;
+      .querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>(
+        'input, button, select'
+      )
+      .forEach(element => {
+        element.disabled = lock;
       });
-  }
+  },
 
-  static updateInfo(message: string, success = false): void {
+  updateInfo(message: string, success = false): void {
     const info = getElement('info');
-    info.innerText = message;
+    info.textContent = message;
     info.classList.toggle('alert-success', success);
     info.classList.toggle('alert-warning', !success);
-  }
+  },
 
-  static initializeTooltips(): void {
+  initializeTooltips(): void {
     document
       .querySelectorAll('*[title]')
-      .forEach(tooltipTriggerEl => new Tooltip(tooltipTriggerEl));
-  }
+      .forEach(tooltipTriggerElement => new Tooltip(tooltipTriggerElement));
+  },
 
-  static initializeTabs(): void {
-    document.querySelectorAll('#control-tab button').forEach(triggerEl => {
-      const tabTrigger = new Tab(triggerEl);
-      triggerEl.addEventListener('click', event => {
+  initializeTabs(): void {
+    document.querySelectorAll('#control-tab button').forEach(triggerElement => {
+      const tabTrigger = new Tab(triggerElement);
+      triggerElement.addEventListener('click', event => {
         event.preventDefault();
         void tabTrigger.show();
       });
     });
   }
-}
+};

@@ -1,6 +1,6 @@
-import type Player from '@/Sequencer';
-
 import { CONSTANTS, type Theme } from './constants';
+
+import type Player from '@/Sequencer';
 
 const isTheme = (value: unknown): value is Theme =>
   value === 'light' || value === 'dark' || value === 'auto';
@@ -29,15 +29,12 @@ export class ThemeManager {
     if (storedTheme) {
       return storedTheme;
     }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
+    return globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   private setTheme(theme: Theme): void {
     const effectiveTheme =
-      theme === 'auto' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches
+      theme === 'auto' && globalThis.matchMedia('(prefers-color-scheme: dark)').matches
         ? 'dark'
         : theme;
 
@@ -52,25 +49,21 @@ export class ThemeManager {
 
     const themeSwitcherText = document.querySelector('#bd-theme-text');
     const activeThemeIcon = document.querySelector('.theme-icon-active use');
-    const btnToActive = document.querySelector<HTMLElement>(
-      `[data-bs-theme-value="${theme}"]`
-    );
+    const buttonToActive = document.querySelector<HTMLElement>(`[data-bs-theme-value="${theme}"]`);
 
-    if (!btnToActive) return;
+    if (!buttonToActive) return;
 
-    const svgOfActiveBtn = btnToActive
-      .querySelector('svg use')
-      ?.getAttribute('href');
+    const svgOfActiveButton = buttonToActive.querySelector('svg use')?.getAttribute('href');
 
     document.querySelectorAll('[data-bs-theme-value]').forEach(element => {
       element.classList.remove('active');
       element.setAttribute('aria-pressed', 'false');
     });
 
-    btnToActive.classList.add('active');
-    btnToActive.setAttribute('aria-pressed', 'true');
-    if (svgOfActiveBtn) {
-      activeThemeIcon?.setAttribute('href', svgOfActiveBtn);
+    buttonToActive.classList.add('active');
+    buttonToActive.setAttribute('aria-pressed', 'true');
+    if (svgOfActiveButton) {
+      activeThemeIcon?.setAttribute('href', svgOfActiveButton);
     }
 
     const themeSwitcherLabel = `${themeSwitcherText?.textContent ?? ''} (${theme})`;
@@ -85,14 +78,12 @@ export class ThemeManager {
     this.setTheme(this.getPreferredTheme());
     this.showActiveTheme(this.getPreferredTheme());
 
-    window
-      .matchMedia('(prefers-color-scheme: dark)')
-      .addEventListener('change', () => {
-        const storedTheme = this.getStoredTheme();
-        if (storedTheme !== 'light' && storedTheme !== 'dark') {
-          this.setTheme(this.getPreferredTheme());
-        }
-      });
+    globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      const storedTheme = this.getStoredTheme();
+      if (storedTheme !== 'light' && storedTheme !== 'dark') {
+        this.setTheme(this.getPreferredTheme());
+      }
+    });
 
     document.querySelectorAll('[data-bs-theme-value]').forEach(toggle => {
       toggle.addEventListener('click', () => {
