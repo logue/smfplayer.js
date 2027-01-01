@@ -1,7 +1,7 @@
+import MakiMabiSequence from './MakiMabiSequenceParser';
+
 import { MetaEvent, MidiEvent } from '@/MidiEvent';
 import PSGConverter from '@/PSGConverter';
-
-import MakiMabiSequence from './MakiMabiSequenceParser';
 
 /**
  * @classdesc MapleStory2 Mml Parser
@@ -17,12 +17,12 @@ export default class MapleStory2Mml extends MakiMabiSequence {
     super(input);
 
     const parser = new DOMParser();
-    const doc = parser.parseFromString(
+    const document_ = parser.parseFromString(
       // BOMが残っているとXML宣言の前に文字がある扱いになり、パースに失敗する
-      this.text.replace(/^\uFEFF/, ''),
+      this.text.replace(/^\u{FEFF}/u, ''),
       'text/xml'
     );
-    this.ms2Input = doc.querySelectorAll('ms2 > *');
+    this.ms2Input = document_.querySelectorAll('ms2 > *');
   }
 
   /** ヘッダに相当する情報が無い形式なので、トラックのみを処理する */
@@ -40,8 +40,8 @@ export default class MapleStory2Mml extends MakiMabiSequence {
         timeDivision: this.timeDivision,
         channel: 0,
         timeOffset: 0,
-        mml: (element as Element).textContent?.trim() ?? '',
-        ignoreTempo: false,
+        mml: (element as Element).textContent.trim(),
+        ignoreTempo: false
       });
       track = track.concat(mml2Midi.events);
       endTimes.push(mml2Midi.endTime);

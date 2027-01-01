@@ -1,5 +1,5 @@
-import type PSGConverterOptions from '@/interfaces/PSGConverterOptions';
 import { ChannelEvent, MetaEvent, MidiEvent } from '@/MidiEvent';
+import type PSGConverterOptions from '@/interfaces/PSGConverterOptions';
 import OctaveMode, { type OctaveModeType } from '@/types/OctaveMode';
 
 /**
@@ -21,17 +21,17 @@ export default class PSGConverter implements PSGConverterOptions {
     f: 5,
     g: 7,
     a: 9,
-    b: 11,
+    b: 11
   };
   static readonly VELOCITY_MAGNIFICATION = 7;
 
-  timeDivision: number = 96;
-  channel: number = 0;
-  timeOffset: number = 0;
-  mml: string = '';
-  ignoreTempo: boolean = false;
-  maxOctave: number = 8;
-  minOctave: number = 0;
+  timeDivision = 96;
+  channel = 0;
+  timeOffset = 0;
+  mml = '';
+  ignoreTempo = false;
+  maxOctave = 8;
+  minOctave = 0;
 
   MINIM: number;
   SEMIBREVE: number;
@@ -44,46 +44,44 @@ export default class PSGConverter implements PSGConverterOptions {
   minNote: number;
   maxNote: number;
 
-  constructor(optParams: Partial<PSGConverterOptions> = {}) {
-    this.timeDivision = optParams.timeDivision
-      ? Number(optParams.timeDivision)
-      : 96;
-    this.channel = optParams.channel ? Number(optParams.channel) : 0;
-    this.timeOffset = optParams.timeOffset ? Number(optParams.timeOffset) : 0;
+  constructor(optParameters: Partial<PSGConverterOptions> = {}) {
+    // 型の無いJavaScriptから文字列で渡された場合も数値として扱う
+    /* eslint-disable @typescript-eslint/no-unnecessary-type-conversion */
+    this.timeDivision = optParameters.timeDivision ? Number(optParameters.timeDivision) : 96;
+    this.channel = optParameters.channel ? Number(optParameters.channel) : 0;
+    this.timeOffset = optParameters.timeOffset ? Number(optParameters.timeOffset) : 0;
+    /* eslint-enable @typescript-eslint/no-unnecessary-type-conversion */
 
     this.MINIM = this.timeDivision * 2;
     this.SEMIBREVE = this.timeDivision * 4;
 
-    this.mml = optParams.mml ?? '';
+    this.mml = optParameters.mml ?? '';
     this.events = [];
     this.endTime = 0;
     this.noteOffNegativeOffset = 2;
-    this.ignoreTempo = optParams.ignoreTempo ?? false;
-    this.maxOctave = optParams.maxOctave ?? 8;
-    this.minOctave = optParams.minOctave ?? 0;
-    this.octaveMode = optParams.octaveMode ?? OctaveMode.DEFAULT;
-    this.minNote = optParams.minNote ?? 12;
-    this.maxNote = optParams.maxNote ?? 98;
+    this.ignoreTempo = optParameters.ignoreTempo ?? false;
+    this.maxOctave = optParameters.maxOctave ?? 8;
+    this.minOctave = optParameters.minOctave ?? 0;
+    this.octaveMode = optParameters.octaveMode ?? OctaveMode.DEFAULT;
+    this.minNote = optParameters.minNote ?? 12;
+    this.maxNote = optParameters.maxNote ?? 98;
 
     this.parse();
   }
 
   parse(): void {
-    let mmls: string[] = [];
+    const mmls: string[] = [];
     try {
-      const pattern = new RegExp(
-        PSGConverter.PATTERN.source,
-        PSGConverter.PATTERN.flags
-      );
+      const pattern = new RegExp(PSGConverter.PATTERN.source, PSGConverter.PATTERN.flags);
       let match: RegExpExecArray | null;
 
       while ((match = pattern.exec(this.mml.toLowerCase())) !== null) {
         mmls.push(match[0]);
       }
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       throw new Error(`[PSGConverter] Could not parse MML: ${this.mml}`, {
-        cause: e,
+        cause: error
       });
     }
 
@@ -98,7 +96,7 @@ export default class PSGConverter implements PSGConverterOptions {
 
     const events: MidiEvent[] = [];
 
-    mmls.forEach(message => {
+    for (const message of mmls) {
       let tick = currentSoundLength;
 
       const matches = /([lotv<>])([1-9]\d*|0?)(\.?)(&?)/.exec(message);
@@ -135,9 +133,7 @@ export default class PSGConverter implements PSGConverterOptions {
             }
             break;
           case 't':
-            events.push(
-              new MetaEvent('SetTempo', 0, time, [Math.floor(60000000 / value)])
-            );
+            events.push(new MetaEvent('SetTempo', 0, time, [Math.floor(60_000_000 / value)]));
             break;
           case 'v':
             if (value >= 0 && value <= 15) {
@@ -145,16 +141,10 @@ export default class PSGConverter implements PSGConverterOptions {
             }
             break;
           case '<':
-            currentOctave =
-              currentOctave <= this.minOctave
-                ? this.minOctave
-                : currentOctave - 1;
+            currentOctave = currentOctave <= this.minOctave ? this.minOctave : currentOctave - 1;
             break;
           case '>':
-            currentOctave =
-              currentOctave >= this.maxOctave
-                ? this.maxOctave
-                : currentOctave + 1;
+            currentOctave = currentOctave >= this.maxOctave ? this.maxOctave : currentOctave + 1;
             break;
         }
       } else {
@@ -229,13 +219,7 @@ export default class PSGConverter implements PSGConverterOptions {
           } else {
             tieEnabled = false;
             events.push(
-              new ChannelEvent(
-                'NoteOff',
-                0,
-                time - this.noteOffNegativeOffset,
-                this.channel,
-                note
-              )
+              new ChannelEvent('NoteOff', 0, time - this.noteOffNegativeOffset, this.channel, note)
             );
           }
         } else {
@@ -255,7 +239,7 @@ export default class PSGConverter implements PSGConverterOptions {
           }
         }
       }
-    });
+    }
 
     this.events = events;
     this.endTime = time;

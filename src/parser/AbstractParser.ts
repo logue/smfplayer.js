@@ -1,21 +1,21 @@
+import { MidiEvent } from '@/MidiEvent';
 import type ParserInterface from '@/interfaces/ParserInterface';
 import type ParserOptions from '@/interfaces/ParserOptions';
-import { MidiEvent } from '@/MidiEvent';
 
 export default abstract class Parser<
   T extends ParserOptions,
-  Event extends MidiEvent,
+  Event extends MidiEvent
 > implements ParserInterface<Event> {
   /** 入力データ */
   protected input: Uint8Array;
   /** ポインタ */
-  protected ip: number = 0;
+  protected ip = 0;
   /** 分解能 */
-  public timeDivision: number = 480;
+  public timeDivision = 480;
   /** 全トラック数 */
-  public numberOfTracks: number = 0;
+  public numberOfTracks = 0;
   /** テンポ */
-  public tempo: number = 120;
+  public tempo = 120;
   /** トラックデータ */
   public tracks: Event[][] = [];
   /** バイナリ変換したトラック */

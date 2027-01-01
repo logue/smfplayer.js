@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "pnpm": {
+      "commit": "ede3e3c9619ba541bad4dd722d5d00cb492e8dff",
+      "computedHash": "fb4c2b0f98b1e651fb217f2070e3782f2fa58fd7d9fb2745e9fefaf945b8c60e",
+      "skillPath": "skills/pnpm/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "rsbuild-best-practices": {
+      "commit": "02d4f78ac7c4e435e2d1ada2978002f8fed6ceaa",
+      "computedHash": "dce08fd21a5a49c8e2ba9e3d9b621aac83ce48d317cd20a00ed133b8742e7a90",
+      "skillPath": "skills/rsbuild-best-practices/SKILL.md",
+      "source": "rstackjs/agent-skills",
+      "sourceType": "github"
+    },
+    "rsdoctor-analysis": {
+      "commit": "02d4f78ac7c4e435e2d1ada2978002f8fed6ceaa",
+      "computedHash": "9b1b9f6415bc5c4e983390f9579ee890b55af533ca1d9bafc059bc3268c52de9",
+      "skillPath": "skills/rsdoctor-analysis/SKILL.md",
+      "source": "rstackjs/agent-skills",
+      "sourceType": "github"
+    },
+    "rslib-best-practices": {
+      "commit": "02d4f78ac7c4e435e2d1ada2978002f8fed6ceaa",
+      "computedHash": "be4d50388c97224108f8902a030d649afd77572087ba467a71b938440cd03afe",
+      "skillPath": "skills/rslib-best-practices/SKILL.md",
+      "source": "rstackjs/agent-skills",
+      "sourceType": "github"
+    },
+    "rslib-modern-package": {
+      "commit": "02d4f78ac7c4e435e2d1ada2978002f8fed6ceaa",
+      "computedHash": "bd739f79afb0e77cee40bec04776c202ba90ddebfad9d6c77064dedc97e4a330",
+      "skillPath": "skills/rslib-modern-package/SKILL.md",
+      "source": "rstackjs/agent-skills",
+      "sourceType": "github"
+    },
+    "rstest-best-practices": {
+      "commit": "02d4f78ac7c4e435e2d1ada2978002f8fed6ceaa",
+      "computedHash": "f36e4270323b9dd7153d59040354fd2feb13c3fb59eac5a3e572fe04fdff8ffd",
+      "skillPath": "skills/rstest-best-practices/SKILL.md",
+      "source": "rstackjs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,8 +1,8 @@
-import type Player from '@/Sequencer';
-
-import { CONSTANTS } from './constants';
 import { getElement, getInput } from './dom';
-import type { AppState } from './state';
+
+import type Player from '@/Sequencer';
+import { CONSTANTS } from '@docs/core/constants';
+import type { AppState } from '@docs/core/state';
 
 /**
  * Progress Monitor
@@ -17,11 +17,13 @@ export class ProgressMonitor {
   }
 
   start(): void {
-    setInterval(() => this.update(), CONSTANTS.UPDATE_INTERVAL);
+    setInterval(() => {
+      this.update();
+    }, CONSTANTS.UPDATE_INTERVAL);
   }
 
   private update(): void {
-    if (!this.appState.isReady) return;
+    if (!this.player.ready) return;
 
     this.updatePlayButton();
     this.updateProgressBar();
@@ -36,36 +38,35 @@ export class ProgressMonitor {
 
     if (this.player.pause) {
       playButton.innerHTML = '<em class="bi bi-play"></em>';
-      playButton.classList.remove('btn-success');
-      playButton.classList.add('btn-primary');
+      playButton.classList.remove('theme-success');
+      playButton.classList.add('theme-primary');
     } else {
       playButton.innerHTML = '<em class="bi bi-pause"></em>';
-      playButton.classList.remove('btn-primary');
-      playButton.classList.add('btn-success');
+      playButton.classList.remove('theme-primary');
+      playButton.classList.add('theme-success');
     }
   }
 
   private updateProgressBar(): void {
-    const progressBar =
-      getElement('music-progress').querySelector<HTMLElement>('.progress-bar');
+    const progressBar = getElement('music-progress').querySelector<HTMLElement>('.progress-bar');
     if (!progressBar) return;
 
     const percentage = Math.min(
       100,
-      Math.round((this.player.getPosition() / this.player.getLength()) * 100)
+      Math.round((this.player.getPosition() / (this.player.getLength() || 1)) * 100)
     );
 
-    progressBar.style.width = percentage + '%';
-    progressBar.innerText = percentage + '%';
+    progressBar.style.width = `${percentage}%`;
+    progressBar.textContent = `${percentage}%`;
   }
 
   private updateTimeDisplay(): void {
-    getElement('time-now').innerText = this.player.getTime();
-    getElement('time-total').innerText = this.player.getTotalTime();
+    getElement('time-now').textContent = this.player.getTime();
+    getElement('time-total').textContent = this.player.getTotalTime();
   }
 
   private updateTempo(): void {
-    getElement('current-tempo').innerText = String(this.player.getTempo());
+    getElement('current-tempo').textContent = String(this.player.getTempo());
   }
 
   private updateLyrics(): void {
@@ -83,6 +84,8 @@ export class ProgressMonitor {
         .replaceAll('&c', '👫');
 
       this.appState.lyric += formattedLyrics;
+      // 歌詞の改行を<br>として表示するため、textContentは使わない
+      // eslint-disable-next-line unicorn/prefer-dom-node-text-content
       getElement('lyrics').innerText = this.appState.lyric;
     }
 

@@ -1,27 +1,19 @@
 import { convert } from 'encoding-japanese';
 
-import type { RiffOptions } from '@/interfaces/RiffOptions';
-import {
-  ChannelEvent,
-  SystemExclusiveEvent,
-  MetaEvent,
-  MidiEvent,
-} from '@/MidiEvent';
-import { Riff } from '@/Riff';
-import SmfFormat, { type SmfFormatType } from '@/types/SmfFormat';
-
 import AbstractParser from './AbstractParser';
+
+import { ChannelEvent, SystemExclusiveEvent, MetaEvent, MidiEvent } from '@/MidiEvent';
+import { Riff } from '@/Riff';
+import type { RiffOptions } from '@/interfaces/RiffOptions';
+import SmfFormat, { type SmfFormatType } from '@/types/SmfFormat';
 
 /**
  * @classdesc Standard Midi File Parser class
  * @author    imaya, Logue
  * @license   MIT
  */
-export default class SmfParser extends AbstractParser<
-  Partial<RiffOptions>,
-  MidiEvent
-> {
-  protected chunkIndex: number = 0;
+export default class SmfParser extends AbstractParser<Partial<RiffOptions>, MidiEvent> {
+  protected chunkIndex = 0;
   protected formatType: SmfFormatType = SmfFormat.SMF_0;
 
   /** Riffパーサー */
@@ -31,7 +23,7 @@ export default class SmfParser extends AbstractParser<
     const riffOptions: Partial<RiffOptions> = {
       ...options,
       padding: false,
-      bigEndian: true,
+      bigEndian: true
     };
 
     super(input, riffOptions);
@@ -55,7 +47,7 @@ export default class SmfParser extends AbstractParser<
   }
 
   protected parseTracks(): void {
-    for (let i = 0; i < this.numberOfTracks; ++i) {
+    for (let index = 0; index < this.numberOfTracks; ++index) {
       this.parseTrack();
     }
   }
@@ -73,9 +65,9 @@ export default class SmfParser extends AbstractParser<
     let deltaTime: number;
     let eventType: number;
     let channel: number;
-    let prevEventType = -1;
-    let prevChannel = -1;
-    let tmp = 0;
+    let previousEventType = -1;
+    let previousChannel = -1;
+    let temporary = 0;
     let totalTime = 0;
     let offset: number;
     let length: number;
@@ -85,11 +77,11 @@ export default class SmfParser extends AbstractParser<
 
     const readNumber = (): number => {
       let result = 0;
-      tmp = 0;
+      temporary = 0;
       do {
-        tmp = data[ip++];
-        result = (result << 7) | (tmp & 0x7f);
-      } while ((tmp & 0x80) !== 0);
+        temporary = data[ip++];
+        result = (result << 7) | (temporary & 0x7f);
+      } while ((temporary & 0x80) !== 0);
       return result;
     };
 
@@ -107,45 +99,25 @@ export default class SmfParser extends AbstractParser<
       channel = status & 0xf;
 
       if (eventType < 8) {
-        eventType = prevEventType;
-        channel = prevChannel;
-        status = (prevEventType << 4) | prevChannel;
+        eventType = previousEventType;
+        channel = previousChannel;
+        status = (previousEventType << 4) | previousChannel;
         ip--;
         offset--;
       } else {
-        prevEventType = eventType;
-        prevChannel = channel;
+        previousEventType = eventType;
+        previousChannel = channel;
       }
 
-      if (eventType !== 0xf) {
-        event = new ChannelEvent(
-          ChannelEvent.table[eventType << 4],
-          deltaTime,
-          totalTime,
-          channel,
-          data[ip++],
-          eventType === 0xc ? undefined : data[ip++]
-        );
-      } else {
-        if (channel !== 0xf) {
-          tmp = readNumber();
-          if (channel === 0x0 && data[ip + tmp - 1] !== 0xf7) {
-            throw new Error('[smfplayer.js] invalid SysEx event');
-          }
-          event = new SystemExclusiveEvent(
-            SystemExclusiveEvent.table[channel] ?? '',
-            deltaTime,
-            totalTime,
-            Array.from(data.subarray(ip, (ip += tmp) - 1))
-          );
-        } else {
+      if (eventType === 0xf) {
+        if (channel === 0xf) {
           eventType = data[ip++];
-          tmp = readNumber();
+          temporary = readNumber();
           switch (eventType) {
             case 0x00:
               event = new MetaEvent('SequenceNumber', deltaTime, totalTime, [
                 data[ip++],
-                data[ip++],
+                data[ip++]
               ]);
               break;
             case 0x01:
@@ -155,19 +127,14 @@ export default class SmfParser extends AbstractParser<
             case 0x05:
             case 0x06:
             case 0x07: {
-              const buffer = data.subarray(ip, (ip += tmp));
-              event = new MetaEvent(
-                MetaEvent.table[eventType],
-                deltaTime,
-                totalTime,
-                [
-                  convert(buffer, {
-                    to: 'UTF-8',
-                    from: 'AUTO',
-                    type: 'arraybuffer',
-                  }) as ArrayBuffer,
-                ]
-              );
+              const buffer = data.subarray(ip, (ip += temporary));
+              event = new MetaEvent(MetaEvent.table[eventType], deltaTime, totalTime, [
+                convert(buffer, {
+                  to: 'UTF-8',
+                  from: 'AUTO',
+                  type: 'arraybuffer'
+                }) as ArrayBuffer
+              ]);
               break;
             }
             case 0x2f:
@@ -175,7 +142,7 @@ export default class SmfParser extends AbstractParser<
               break;
             case 0x51:
               event = new MetaEvent('SetTempo', deltaTime, totalTime, [
-                (data[ip++] << 16) | (data[ip++] << 8) | data[ip++],
+                (data[ip++] << 16) | (data[ip++] << 8) | data[ip++]
               ]);
               break;
             case 0x54:
@@ -184,7 +151,7 @@ export default class SmfParser extends AbstractParser<
                 data[ip++],
                 data[ip++],
                 data[ip++],
-                data[ip++],
+                data[ip++]
               ]);
               break;
             case 0x58:
@@ -192,45 +159,52 @@ export default class SmfParser extends AbstractParser<
                 data[ip++],
                 data[ip++],
                 data[ip++],
-                data[ip++],
+                data[ip++]
               ]);
               break;
             case 0x59:
-              event = new MetaEvent('KeySignature', deltaTime, totalTime, [
-                data[ip++],
-                data[ip++],
-              ]);
+              event = new MetaEvent('KeySignature', deltaTime, totalTime, [data[ip++], data[ip++]]);
               break;
             case 0x7f:
               event = new MetaEvent('SequencerSpecific', deltaTime, totalTime, [
-                data.subarray(ip, (ip += tmp)),
+                data.subarray(ip, (ip += temporary))
               ]);
               break;
             default:
-              event = new MetaEvent(
-                MetaEvent.table[eventType],
-                deltaTime,
-                totalTime,
-                [eventType, data.subarray(ip, (ip += tmp))]
-              );
+              event = new MetaEvent(MetaEvent.table[eventType], deltaTime, totalTime, [
+                eventType,
+                data.subarray(ip, (ip += temporary))
+              ]);
           }
+        } else {
+          temporary = readNumber();
+          if (channel === 0x0 && data[ip + temporary - 1] !== 0xf7) {
+            throw new Error('[smfplayer.js] invalid SysEx event');
+          }
+          event = new SystemExclusiveEvent(
+            SystemExclusiveEvent.table[channel] ?? '',
+            deltaTime,
+            totalTime,
+            Array.from(data.subarray(ip, (ip += temporary) - 1))
+          );
         }
+      } else {
+        event = new ChannelEvent(
+          ChannelEvent.table[eventType << 4],
+          deltaTime,
+          totalTime,
+          channel,
+          data[ip++],
+          eventType === 0xc ? undefined : data[ip++]
+        );
       }
 
       length = ip - offset;
       plainBytes = data.subarray(offset, offset + length);
       plainBytes[0] = status;
-      if (
-        event instanceof ChannelEvent &&
-        event.subType === 'NoteOn' &&
-        event.parameter2 === 0
-      ) {
+      if (event instanceof ChannelEvent && event.subType === 'NoteOn' && event.parameter2 === 0) {
         event.subType = ChannelEvent.table[0x80];
-        plainBytes = new Uint8Array([
-          0x80 | event.channel,
-          event.parameter1,
-          event.parameter2 ?? 0,
-        ]);
+        plainBytes = new Uint8Array([0x80 | event.channel, event.parameter1, event.parameter2]);
       }
       plainQueue.push(plainBytes);
       eventQueue.push(event);

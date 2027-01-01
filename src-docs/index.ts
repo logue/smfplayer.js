@@ -1,19 +1,22 @@
 import QueryString from 'query-string';
 
-import Player from '@/Sequencer';
+import { App } from './app';
 
-import { Application } from './app';
-import { AppState, type AppParams } from './state';
-import './style.scss';
-import { UIManager } from './ui-manager';
+import Player from '@/Sequencer';
+import { AppState, type AppParameters } from '@docs/core/state';
+import { UIManager } from '@docs/ui/ui-manager';
+
+import './styles/index.scss';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import 'dseg/css/dseg.css';
 
 // Initialize global instances
 const player = new Player('#wml');
 const appState = new AppState();
-const { zip, file } = QueryString.parse(window.location.hash);
-const params: AppParams = {
+const { zip, file } = QueryString.parse(globalThis.location.hash);
+const parameters: AppParameters = {
   zip: typeof zip === 'string' ? zip : undefined,
-  file: typeof file === 'string' ? file : undefined,
+  file: typeof file === 'string' ? file : undefined
 };
 
 // Initialize form lock
@@ -23,6 +26,6 @@ UIManager.formLock(true);
  * Application Entry Point
  */
 document.addEventListener('DOMContentLoaded', () => {
-  const app = new Application(player, appState, params);
+  const app = new App(player, appState, parameters);
   app.initialize();
 });

@@ -1,41 +1,37 @@
 import type Player from '@/Sequencer';
-
-import { CONSTANTS } from './constants';
-import { getInput, getSelect } from './dom';
-import { FileManager } from './file-manager';
-import { MessageHandler } from './message-handler';
-import { PlayerController } from './player-controller';
-import { ProgressMonitor } from './progress-monitor';
-import type { AppParams, AppState } from './state';
-import { ThemeManager } from './theme-manager';
-import { UIManager } from './ui-manager';
+import { CONSTANTS } from '@docs/core/constants';
+import type { AppParameters, AppState } from '@docs/core/state';
+import { resolveSynthUrl } from '@docs/core/synth-url';
+import { FileManager } from '@docs/services/file-manager';
+import { MessageHandler } from '@docs/services/message-handler';
+import { getInput, getSelect } from '@docs/ui/dom';
+import { PlayerController } from '@docs/ui/player-controller';
+import { ProgressMonitor } from '@docs/ui/progress-monitor';
+import { ThemeManager } from '@docs/ui/theme-manager';
+import { UIManager } from '@docs/ui/ui-manager';
 
 /**
  * Main Application
  */
-export class Application {
+export class App {
   private readonly player: Player;
   private readonly appState: AppState;
-  private readonly params: AppParams;
+  private readonly params: AppParameters;
   private readonly fileManager: FileManager;
   private readonly playerController: PlayerController;
   private readonly progressMonitor: ProgressMonitor;
   private readonly messageHandler: MessageHandler;
   private readonly themeManager: ThemeManager;
 
-  constructor(player: Player, appState: AppState, params: AppParams) {
+  constructor(player: Player, appState: AppState, parameters: AppParameters) {
     this.player = player;
     this.appState = appState;
-    this.params = params;
+    this.params = parameters;
 
-    this.fileManager = new FileManager(player, appState, params);
+    this.fileManager = new FileManager(player, appState, parameters);
     this.playerController = new PlayerController(player, this.fileManager);
     this.progressMonitor = new ProgressMonitor(player, appState);
-    this.messageHandler = new MessageHandler(
-      player,
-      this.fileManager,
-      appState
-    );
+    this.messageHandler = new MessageHandler(player, this.fileManager);
     this.themeManager = new ThemeManager(player);
   }
 
@@ -46,7 +42,7 @@ export class Application {
       Number(getInput('volume').value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
     );
     this.player.setWebMidiLink(
-      import.meta.env.VITE_WML_URL || 'https://logue.dev/sf2synth.js/'
+      import.meta.env.VITE_WML_URL ?? resolveSynthUrl('https://logue.dev/sf2synth.js/')
     );
 
     // Initialize UI components
@@ -92,8 +88,10 @@ export class Application {
 
   private randomizeArchive(): void {
     const select = getSelect('zips');
-    if (select.length > 0) {
-      select.selectedIndex = Math.floor(select.length * Math.random());
+    // 区切り線（disabled）は選ばない
+    const options = [...select.options].filter(option => !option.disabled);
+    if (options.length > 0) {
+      select.selectedIndex = options[Math.floor(options.length * Math.random())].index;
     }
   }
 }

@@ -1,0 +1,50 @@
+@use '../../node_modules/bootstrap/scss/bootstrap' as *;
+
+// SVGアイコンを文字色に合わせる
+svg.bi {
+  fill: currentcolor;
+}
+
+// BootstrapのJSは接頭辞付きの変数に書き込むが、SCSSから直接ビルドすると接頭辞が付かない。
+// つまみの位置を、塗りと吹き出しの位置に反映する
+.form-range {
+  --range-fill: var(--bs-range-fill);
+}
+
+// スライダーの上に出る値の吹き出しが、ラベルに重ならないようにする
+.range-row {
+  margin-top: 2rem;
+}
+
+.percentage {
+  font-family: 'DSEG14-Modern', Monospace;
+}
+
+.Clock-Wrapper {
+  position: relative;
+  height: 2rem;
+  font-family: 'DSEG14-Modern', Monospace;
+  font-style: italic;
+}
+
+.Clock-Time-Front {
+  z-index: 100;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--fg-body) !important;
+}
+
+.Clock-Time-Background {
+  z-index: 50;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--bg-2) !important;
+}
+
+iframe {
+  width: 100%;
+  min-height: 800px;
+  border: thin;
+}

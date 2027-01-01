@@ -1,8 +1,9 @@
-import type Player from '@/Sequencer';
-
-import { CONSTANTS } from './constants';
 import { getElement, getInput, getSelect } from './dom';
-import type { FileManager } from './file-manager';
+
+import type Player from '@/Sequencer';
+import { CONSTANTS } from '@docs/core/constants';
+import { resolveSynthUrl } from '@docs/core/synth-url';
+import type { FileManager } from '@docs/services/file-manager';
 
 /**
  * Player Controller
@@ -20,48 +21,69 @@ export class PlayerController {
     // Tempo control
     const tempo = getInput('tempo');
     tempo.addEventListener('change', () => {
-      const value = tempo.value;
-      this.player.setTempoRate(Number(value));
-      getElement('tempo_value').innerText = value;
+      this.player.setTempoRate(Number(tempo.value));
+    });
+    getElement('tempo_reset').addEventListener('click', () => {
+      tempo.value = tempo.defaultValue;
+      // プレーヤーと、スライダーの表示の両方に反映する
+      tempo.dispatchEvent(new Event('change', { bubbles: true }));
     });
 
     // Volume control
     const volume = getInput('volume');
     volume.addEventListener('change', () => {
-      const value = volume.value;
-      this.player.setMasterVolume(
-        Number(value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER
-      );
-      getElement('volume_value').innerText = value;
+      this.player.setMasterVolume(Number(volume.value) * CONSTANTS.MASTER_VOLUME_MULTIPLIER);
     });
 
     // Loop switches
     const loopSwitches: [string, (enable: boolean) => void][] = [
-      ['playerloop', enable => this.player.setLoop(enable)],
-      ['cc111loop', enable => this.player.setCC111Loop(enable)],
-      ['falcomloop', enable => this.player.setFalcomLoop(enable)],
-      ['mfi', enable => this.player.setMFiLoop(enable)],
+      [
+        'playerloop',
+        enable => {
+          this.player.setLoop(enable);
+        }
+      ],
+      [
+        'cc111loop',
+        enable => {
+          this.player.setCC111Loop(enable);
+        }
+      ],
+      [
+        'falcomloop',
+        enable => {
+          this.player.setFalcomLoop(enable);
+        }
+      ],
+      [
+        'mfi',
+        enable => {
+          this.player.setMFiLoop(enable);
+        }
+      ]
     ];
     for (const [id, setEnabled] of loopSwitches) {
       const input = getInput(id);
       // ブラウザが復元したチェック状態も反映する
       setEnabled(input.checked);
-      input.addEventListener('change', () => setEnabled(input.checked));
+      input.addEventListener('change', () => {
+        setEnabled(input.checked);
+      });
     }
 
     // Navigation buttons
-    getElement('prev').addEventListener('click', () =>
-      this.fileManager.navigateFile('prev')
-    );
+    getElement('prev').addEventListener('click', () => {
+      this.fileManager.navigateFile('prev');
+    });
 
-    getElement('next').addEventListener('click', () =>
-      this.fileManager.navigateFile('next')
-    );
+    getElement('next').addEventListener('click', () => {
+      this.fileManager.navigateFile('next');
+    });
 
     // Play/Pause button
     getElement('play').addEventListener('click', () => {
       if (this.player.pause) {
-        this.player.play();
+        void this.fileManager.playSelected();
       } else {
         this.player.stop();
       }
@@ -69,20 +91,19 @@ export class PlayerController {
 
     // Stop button
     getElement('stop').addEventListener('click', () => {
-      void this.fileManager.handleSelect();
-      history.pushState('', document.title, window.location.pathname);
-      setTimeout(() => this.player.stop(), 51);
+      this.player.rewind();
+      history.pushState('', document.title, globalThis.location.pathname);
     });
 
     // Panic button
-    getElement('panic').addEventListener('click', () =>
-      this.player.sendAllSoundOff()
-    );
+    getElement('panic').addEventListener('click', () => {
+      this.player.sendAllSoundOff();
+    });
 
     // Reset button
-    getElement('reset').addEventListener('click', () =>
-      this.player.sendGmReset()
-    );
+    getElement('reset').addEventListener('click', () => {
+      this.player.sendGmReset();
+    });
 
     // Download button
     getElement('download').addEventListener('click', () => {
@@ -93,7 +114,7 @@ export class PlayerController {
     const synth = getSelect('synth');
     synth.addEventListener('change', () => {
       this.player.stop();
-      this.player.setWebMidiLink(synth.value);
+      this.player.setWebMidiLink(resolveSynthUrl(synth.value));
     });
   }
 
@@ -109,9 +130,9 @@ export class PlayerController {
           event.stopPropagation();
           this.fileManager.handleFile(dt.files[0]);
         }
-        playerCard.classList.remove('bg-info');
+        playerCard.classList.remove('bg-subtle-info');
       },
-      false
+      { capture: false }
     );
 
     playerCard.addEventListener(
@@ -119,9 +140,9 @@ export class PlayerController {
       event => {
         event.preventDefault();
         event.stopPropagation();
-        playerCard.classList.add('bg-info');
+        playerCard.classList.add('bg-subtle-info');
       },
-      false
+      { capture: false }
     );
 
     playerCard.addEventListener(
@@ -129,9 +150,9 @@ export class PlayerController {
       event => {
         event.preventDefault();
         event.stopPropagation();
-        playerCard.classList.remove('bg-info');
+        playerCard.classList.remove('bg-subtle-info');
       },
-      false
+      { capture: false }
     );
   }
 }

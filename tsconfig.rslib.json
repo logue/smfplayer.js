@@ -1,0 +1,26 @@
+{
+  "extends": "@tsconfig/node-lts/tsconfig.json",
+  "include": ["env.d.ts", "src/**/*"],
+  "exclude": ["**/node_modules", "**/.*/", "**/__tests__/**"],
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "isolatedModules": true,
+    /* modules */
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    /* type checking */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "outDir": "dist",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "resolveJsonModule": true,
+    "rootDir": "src",
+    "tsBuildInfoFile": "./.rstack/tsconfig.rslib.tsbuildinfo",
+    "useDefineForClassFields": true,
+    "types": ["rstack/types", "node"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  }
+}

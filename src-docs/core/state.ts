@@ -1,5 +1,5 @@
 /** URLハッシュで指定されたパラメータ */
-export interface AppParams {
+export interface AppParameters {
   zip?: string;
   file?: string;
 }
@@ -8,7 +8,6 @@ export interface AppParams {
  * Application State Manager
  */
 export class AppState {
-  isReady = false;
   initialized = false;
   parentLyrics = '';
   parentTextEvent = '';

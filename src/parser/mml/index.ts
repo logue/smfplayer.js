@@ -6,9 +6,8 @@
  * @license   MIT
  */
 
-import MabiIcco from './MabiIccoParser';
-import MakiMabiSequence from './MakiMabiSequenceParser';
-import MapleStory2Mml from './MapleStory2MmlParser';
-import ThreeMacroLanguageEditor from './ThreeMacroLanguageEditorParser';
+export { default as MabiIcco } from './MabiIccoParser';
+export { default as MakiMabiSequence } from './MakiMabiSequenceParser';
+export { default as MapleStory2Mml } from './MapleStory2MmlParser';
 
-export { MabiIcco, MakiMabiSequence, MapleStory2Mml, ThreeMacroLanguageEditor };
+export { default as ThreeMacroLanguageEditor } from './ThreeMacroLanguageEditorParser';

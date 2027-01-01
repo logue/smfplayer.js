@@ -4,7 +4,7 @@
  * @license   MIT
  */
 export abstract class MidiEvent {
-  public data: Array<number | Uint8Array | ArrayBuffer | string> = [];
+  public data: (number | Uint8Array | ArrayBuffer | string)[] = [];
 
   constructor(
     public subType: string,
@@ -25,7 +25,7 @@ export class ChannelEvent extends MidiEvent {
     0xc0: 'ProgramChange',
     0xd0: 'ChannelPressure',
     0xe0: 'PitchBend',
-    0xf0: 'SystemCommonMessage',
+    0xf0: 'SystemCommonMessage'
   };
 
   constructor(
@@ -33,8 +33,8 @@ export class ChannelEvent extends MidiEvent {
     deltaTime: number,
     time: number,
     public channel: number,
-    public parameter1: number = 0,
-    public parameter2: number = 0
+    public parameter1 = 0,
+    public parameter2 = 0
   ) {
     super(subType, deltaTime, time);
   }
@@ -59,14 +59,14 @@ export class SystemExclusiveEvent extends MidiEvent {
     0xb: 'Continue',
     0xc: 'Stop',
     0xd: null,
-    0xe: 'ActiveSensing',
+    0xe: 'ActiveSensing'
   };
 
   constructor(
     subType: string,
     deltaTime: number,
     time: number,
-    data: Array<number | Uint8Array | ArrayBuffer | string>
+    data: (number | Uint8Array | ArrayBuffer | string)[]
   ) {
     super(subType, deltaTime, time);
     this.data = data;
@@ -96,14 +96,14 @@ export class MetaEvent extends MidiEvent {
     0x54: 'SmpteOffset',
     0x58: 'TimeSignature',
     0x59: 'KeySignature',
-    0x7f: 'SequencerSpecific',
+    0x7f: 'SequencerSpecific'
   };
 
   constructor(
     subType: string,
     deltaTime: number,
     time: number,
-    data: Array<number | Uint8Array | ArrayBuffer | string> = []
+    data: (number | Uint8Array | ArrayBuffer | string)[] = []
   ) {
     super(subType, deltaTime, time);
     this.data = data;

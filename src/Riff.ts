@@ -20,7 +20,7 @@ export class Riff {
   private readonly padding: boolean = true;
   private readonly bigEndian: boolean = false;
 
-  private ip: number = 0;
+  private ip = 0;
 
   public input: Uint8Array;
   public chunkList: RiffChunk[] = [];
@@ -29,14 +29,11 @@ export class Riff {
    * @param input Input buffer.
    * @param Option parameters.
    */
-  constructor(
-    input: Uint8Array | ArrayBufferLike,
-    options?: Partial<RiffOptions>
-  ) {
-    if (input === undefined || input === null) {
-      throw new TypeError(
-        'Riff constructor requires a Uint8Array or ArrayBufferLike input.'
-      );
+  constructor(input: Uint8Array | ArrayBufferLike, options?: Partial<RiffOptions>) {
+    // 型の無いJavaScriptからの呼び出しに備える
+    const source: unknown = input;
+    if (source === undefined || source === null) {
+      throw new TypeError('Riff constructor requires a Uint8Array or ArrayBufferLike input.');
     }
 
     this.input = input instanceof Uint8Array ? input : new Uint8Array(input);
@@ -66,12 +63,7 @@ export class Riff {
    */
   private readChunkId(data: Uint8Array, offset: number): string {
     // 末尾が欠けたデータではundefinedが渡るため、例外を投げるfromCodePointは使えない
-    return String.fromCharCode(
-      data[offset],
-      data[offset + 1],
-      data[offset + 2],
-      data[offset + 3]
-    );
+    return String.fromCharCode(data[offset], data[offset + 1], data[offset + 2], data[offset + 3]);
   }
 
   /**

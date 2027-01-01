@@ -1,7 +1,17 @@
-/// <reference types="vite/client" />
-
 declare const __APP_VERSION__: string;
 declare const __BUILD_DATE__: string;
+
+interface ImportMetaEnv {
+  readonly DEV: boolean;
+  readonly VITE_WML_URL?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
+
+declare module '*.css';
+declare module '*.scss';
 
 declare module 'encoding-japanese' {
   type EncodingType =
@@ -32,7 +42,5 @@ declare module 'encoding-japanese' {
     options: ConvertOptions
   ): Uint8Array | ArrayBuffer | string | number[];
 
-  export function detect(
-    data: Uint8Array | number[] | string
-  ): EncodingType | false;
+  export function detect(data: Uint8Array | number[] | string): EncodingType | false;
 }
