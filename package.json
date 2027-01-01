@@ -81,7 +81,7 @@
     "skills:update": "pnpm dlx skills@1.11.0 update -p",
     "test": "rs test",
     "test:watch": "rs test --watch",
-    "version": "auto-changelog -p && git add CHANGELOG.md"
+    "version": "auto-changelog -p --commit-limit false && git add CHANGELOG.md"
   },
   "dependencies": {
     "encoding-japanese": "^2.5.0",
